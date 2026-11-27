@@ -1,0 +1,99 @@
+/* Panel Address Layout */
+.panel-address-layout {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--secondary);
+  border: 1px solid var(--grey220);
+  border-radius: 8px;
+  padding: 20px;
+  gap: 20px;
+}
+
+/* Address Top */
+.panel-address-layout .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-address-layout .top p {
+  font-weight: bold;
+  color: var(--primary);
+}
+
+.panel-address-layout .top button {
+  background-color: var(--primary);
+  color: var(--white);
+  border: 1px solid var(--grey220);
+  padding: 6px 15px;
+  border-radius: 50px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.5s ease;
+}
+
+.panel-address-layout .top button:hover {
+  background-color: var(--white);
+  color: var(--primary);
+}
+
+/* Address Bottom */
+.panel-address-layout .bottom {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--white);
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--grey220);
+  font-size: 14px;
+}
+
+/* Up Part */
+.panel-address-layout .bottom .up {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--grey220);
+  padding-bottom: 15px;
+}
+
+.panel-address-layout .bottom .up i {
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Down Part */
+.panel-address-layout .bottom .down {
+  padding: 15px 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.panel-address-layout .bottom .down > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.panel-address-layout .bottom .down > div i {
+  font-size: 16px;
+}
+
+@media (max-width: 687px) {
+  .panel-address-layout .bottom .down {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}
+
+/* Empty Address */
+.empty-address-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.empty-address-layout img {
+  width: 150px;
+}

@@ -1,0 +1,157 @@
+/* ===================================================================
+   مینای قاصدک - فوتر (نسخه سنتی/گرم)
+=================================================================== */
+ 
+.site-footer {
+  position: relative;
+  background: var(--primary) url('/assets/assets/photo/footer-bg.jpg') center top / cover no-repeat;
+  color: rgba(255, 255, 255, 0.8);
+  padding: 72px 0 0;
+  overflow: hidden;
+}
+ 
+.site-footer-inner,
+.site-footer-bottom-inner {
+  position: relative;
+  z-index: 1;
+}
+ 
+.site-footer-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 48px;
+}
+ 
+.site-footer-logo img {
+  height: 84px;
+  margin-bottom: 22px;
+}
+ 
+.site-footer-about-text {
+  font-size: 13.5px;
+  line-height: 2;
+  color: rgba(255, 255, 255, 0.68);
+  margin-bottom: 14px;
+}
+ 
+.site-footer-heading {
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+ 
+.site-footer-heading i {
+  color: var(--white);
+  font-size: 16px;
+}
+ 
+.site-footer-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  font-size: 13.5px;
+  padding: 7px 0;
+  transition: color 0.15s ease;
+}
+ 
+.site-footer-link:hover {
+  color: var(--white);
+}
+ 
+.site-footer-link i {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+}
+ 
+.site-footer-licences {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+ 
+.site-footer-licences img {
+  height: 64px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px;
+}
+ 
+.site-footer-bottom {
+  margin-top: 56px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  position: relative;
+}
+ 
+.site-footer-bottom-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 22px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+ 
+.site-footer-copyright {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.55);
+}
+ 
+.site-footer-social {
+  display: flex;
+  gap: 10px;
+}
+ 
+.site-footer-social a {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  font-size: 16px;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+ 
+.site-footer-social a:hover {
+  border-color: var(--white);
+  color: var(--white);
+  background: rgba(183, 142, 67, 0.18);
+}
+ 
+@media (max-width: 900px) {
+  .site-footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+ 
+@media (max-width: 560px) {
+  .site-footer {
+    padding-top: 48px;
+  }
+  .site-footer-inner {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding: 0 16px;
+  }
+  .site-footer-bottom-inner {
+    flex-direction: column;
+    text-align: center;
+    padding: 20px 16px;
+  }
+}
+ 

@@ -1,0 +1,162 @@
+/* Fail Payment Layout */
+.fail-payment-layout {
+  margin: 80px auto;
+  max-width: 800px;
+  padding: 30px;
+  border-radius: 16px;
+  border: 1px solid var(--grey220);
+  background-color: var(--secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+@media (max-width: 992px) {
+  .fail-payment-layout {
+    margin: 50px auto;
+  }
+}
+
+/* Payment Status Icon */
+.fail-payment-layout > i:nth-child(1) {
+  font-size: 40px;
+  border-radius: 50%;
+  padding: 15px;
+  color: var(--white);
+  border: 2px solid var(--white);
+  background-color: #ff2056;
+  box-shadow: 0 0 10px #ff2056;
+}
+
+@media (max-width: 650px) {
+  .fail-payment-layout > i:nth-child(1) {
+    font-size: 30px;
+    padding: 10px;
+  }
+}
+
+/* Payment Title */
+.fail-payment-layout .payment-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.fail-payment-layout .payment-title p:nth-child(2) {
+  font-size: 12px;
+  margin-top: -5px;
+  font-weight: bold;
+  color: var(--grey100);
+  font-family: Cambria, Cochin, Georgia, Times, "Times New Roman", serif;
+  text-align: center;
+  color: #ff2056;
+}
+
+/* Failed Reason */
+.fail-payment-layout .fail-reason {
+  width: 100%;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background-color: var(--secondary);
+  padding: 20px;
+  text-align: center;
+  text-align-last: center;
+}
+
+.fail-payment-layout .fail-reason p:nth-child(1) {
+  font-weight: bold;
+}
+
+.fail-payment-layout .fail-reason p:nth-child(2) {
+  font-size: 14px;
+}
+
+/* Payment Details */
+.fail-payment-layout .detail-layout {
+  display: grid;
+  grid-template-columns: repeat(2, 48.5%);
+  justify-content: space-between;
+  width: 100%;
+}
+
+.fail-payment-layout .detail-layout .detail-item {
+  border: 1px solid var(--grey220);
+  background-color: var(--white);
+  padding: 20px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.fail-payment-layout .detail-layout .detail-item p:nth-child(1) {
+  font-weight: bold;
+  font-size: 14px;
+  color: var(--grey100);
+}
+
+.fail-payment-layout .detail-layout .detail-item p:nth-child(2) {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+@media (max-width: 650px) {
+  .fail-payment-layout .detail-layout {
+    grid-template-columns: repeat(1, 100%);
+    row-gap: 20px;
+  }
+}
+
+/* Warning Layout */
+.warning-layout {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  font-size: 14px;
+}
+
+.warning-layout i {
+  color: #ff2056;
+  font-size: 18px;
+}
+
+/* Payment Btns */
+.fail-payment-layout .payment-btns {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+}
+
+.fail-payment-layout .payment-btns button {
+  padding: 4px 15px;
+  border-radius: 50px;
+  transition: all 0.5s ease;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.fail-payment-layout .payment-btns a:nth-child(1) button {
+  background-color: var(--primary);
+  color: var(--white);
+  border: 1px solid var(--grey220);
+}
+
+.fail-payment-layout .payment-btns a:nth-child(1) button:hover {
+  background-color: var(--white);
+  color: var(--primary);
+}
+
+.fail-payment-layout .payment-btns a:nth-child(2) button {
+  background-color: var(--white);
+  border: 1px solid var(--grey220);
+  color: var(--primary);
+}
+
+.fail-payment-layout .payment-btns a:nth-child(2) button:hover {
+  background-color: var(--primary);
+  color: var(--white);
+}

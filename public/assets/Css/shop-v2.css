@@ -1,0 +1,1239 @@
+/* ===================================================================
+   مینای قاصدک - صفحه فروشگاه
+   اندازه‌ی فونت‌ها، فاصله‌ها و کارت محصول دقیقاً از روی CSS طرح فیگما
+   (فایل styles.css پروتوتایپ) گذاشته شده.
+ 
+   ریسپانسیو کارت محصول (استراتژی قیمت):
+   ۱) هر کارت یک «container» است و اندازه‌ی فونت و فاصله‌ها از روی عرض خود کارت (واحد cqw) حساب
+      می‌شود، نه فقط عرض صفحه؛ پس در هر تعداد ستون متن متناسب کوچک و بزرگ می‌شود.
+   ۲) قیمت هیچ‌وقت از ۱۳px کوچک‌تر نمی‌شود و هیچ‌وقت با «…» بریده نمی‌شود.
+   ۳) وقتی کارت باریک است (≤ ۲۵۰px، مثلاً موبایل)، قیمت یک ردیف کامل برای خودش می‌گیرد و
+      دکمه‌های سبد خرید و علاقه‌مندی زیرش می‌آیند؛ دیگر عرض قیمت را نمی‌خورند.
+=================================================================== */
+ 
+/* ---------------------------------------------------------------
+   Hero / بالای صفحه — عنوان صفحه (راست) + مسیر breadcrumb (چپ)
+--------------------------------------------------------------- */
+ 
+.shop-hero {
+  margin-bottom: 0;
+}
+ 
+.shop-hero-inner {
+  max-width: var(--mq-container-max);
+  margin: 0 auto;
+  padding: 43px var(--mq-gutter) 32px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+ 
+.shop-heading {
+  min-width: 0;
+}
+ 
+/* متن کوچک بالای عنوان، با خط باریک مسی قبل از آن (سمت راست در RTL) */
+.shop-heading-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: calc(11px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--mq-wine);
+  margin: 0;
+}
+ 
+.shop-heading-eyebrow::before {
+  content: "";
+  width: 23px;
+  height: 1px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+ 
+.shop-heading-title {
+  /* نرم کوچک و بزرگ می‌شود (به‌جای پرش در ۷۶۰px) */
+  font-size: clamp(calc(21px * var(--mq-fs, 1.3)), 3.2vw, calc(28px * var(--mq-fs, 1.3)));
+  font-weight: 800;
+  line-height: 1.6;
+  letter-spacing: -0.035em;
+  color: var(--primary);
+  margin: 7px 0 3px;
+}
+ 
+.shop-heading-title span {
+  color: var(--secondary);
+}
+ 
+.shop-heading-subtitle {
+  font-size: calc(12px * var(--mq-fs, 1.3));
+  color: #879093;
+  margin: 0;
+}
+ 
+.shop-breadcrumb-v2 {
+  font-size: calc(11px * var(--mq-fs, 1.3));
+  color: #999991;
+  margin-top: 10px;
+}
+ 
+.shop-breadcrumb-v2 a {
+  color: inherit;
+  text-decoration: none;
+}
+ 
+.shop-breadcrumb-v2 a:hover {
+  color: var(--secondary);
+}
+ 
+.shop-search-note-v2 {
+  font-size: calc(12px * var(--mq-fs, 1.3));
+  color: var(--mq-ink);
+  opacity: 0.7;
+  margin-top: 8px;
+}
+ 
+@media (max-width: 991px) {
+  .shop-hero-inner {
+    padding: 28px var(--mq-gutter) 22px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+ 
+  /* در موبایل، مسیر breadcrumb بالای عنوان قرار می‌گیره */
+  .shop-breadcrumb-v2 {
+    order: -1;
+    margin-top: 0;
+  }
+}
+ 
+@media (max-width: 760px) {
+  .shop-heading-subtitle {
+    font-size: calc(11px * var(--mq-fs, 1.3));
+  }
+}
+ 
+/* ---------------------------------------------------------------
+   چیدمان کلی
+--------------------------------------------------------------- */
+ 
+.shop-layout-v2 {
+  max-width: var(--mq-container-max);
+  margin: 0 auto;
+  padding: 0 var(--mq-gutter) 78px;
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+ 
+@media (max-width: 1050px) {
+  .shop-layout-v2 {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+ 
+@media (max-width: 991px) {
+  .shop-layout-v2 {
+    grid-template-columns: 1fr;
+    padding: 0 var(--mq-gutter) 46px;
+  }
+}
+ 
+/* فیکس ریشه‌ای overflow افقی موبایل: grid item ها به‌طور پیش‌فرض
+   min-width:auto دارن و اجازه نمی‌دن از محتوای داخلی‌شون کوچیک‌تر
+   بشن. این باعث می‌شد کل صفحه از عرض واقعی گوشی بیرون بزنه. */
+.shop-layout-v2 > div {
+  min-width: 0;
+}
+ 
+/* ---------------------------------------------------------------
+   سایدبار فیلتر (فقط ≥992px؛ زیرش نوار چیپ سریع جایگزینش می‌شه)
+--------------------------------------------------------------- */
+ 
+.shop-sidebar-v2 {
+  background: #fff;
+  border: 1px solid var(--mq-line);
+  border-radius: 12px;
+  padding: 0 21px 20px;
+  position: sticky;
+  top: 110px;
+}
+ 
+@media (max-width: 991px) {
+  .shop-sidebar-v2 {
+    display: none;
+  }
+}
+ 
+.shop-sidebar-v2-title {
+  height: 58px;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  font-size: calc(14px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  color: var(--primary);
+  margin: 0;
+}
+ 
+.shop-sidebar-v2-title i {
+  color: var(--mq-wine);
+  font-size: calc(16px * var(--mq-fs, 1.3));
+}
+ 
+/* لینک ریست/مشاهده‌ی همه‌ی محصولات، بالای لیست دسته‌بندی‌ها */
+.shop-view-all-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: calc(11px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  color: var(--secondary);
+  text-decoration: none;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #e9e3d8;
+}
+ 
+.shop-view-all-link i {
+  color: var(--secondary);
+  font-size: calc(15px * var(--mq-fs, 1.3));
+}
+ 
+.shop-view-all-link:hover,
+.shop-view-all-link.is-active {
+  color: #075a75;
+}
+ 
+.shop-cat-group {
+  border-bottom: 1px solid #e9e3d8;
+  padding: 14px 0 16px;
+}
+ 
+.shop-cat-group:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+ 
+.shop-cat-parent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+ 
+/* لوزی کوچیک تزئینی قبل از اسم هر دسته‌ی اصلی */
+.shop-cat-parent > .shop-cat-item > label::before {
+  content: "◆";
+  font-size: calc(7px * var(--mq-fs, 1.3));
+  color: var(--white);
+  margin-left: 6px;
+  position: relative;
+  top: -1px;
+}
+ 
+.shop-cat-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 2px 0;
+  flex: 1;
+  min-width: 0;
+}
+ 
+.shop-cat-item input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+ 
+.shop-cat-item label {
+  font-size: calc(12px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  color: #4a4861;
+  cursor: pointer;
+}
+ 
+/* لینک «مشاهده همه» جلوی هر دسته‌ی اصلی */
+.shop-cat-viewall {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  font-size: calc(10px * var(--mq-fs, 1.3));
+  color: var(--secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+ 
+.shop-cat-viewall i {
+  font-size: calc(14px * var(--mq-fs, 1.3));
+}
+ 
+.shop-cat-viewall:hover {
+  color: var(--primary);
+}
+ 
+.shop-cat-children {
+  padding: 8px 23px 0 0;
+  /* طبق تصمیم قبلی: زیردسته‌ها همیشه باز می‌مونن */
+  max-height: 2000px !important;
+  overflow: visible !important;
+}
+ 
+.shop-cat-children .shop-cat-item {
+  padding: 7px 0;
+  gap: 8px;
+}
+ 
+.shop-cat-children .shop-cat-item label {
+  color: #738180;
+  font-size: calc(10px * var(--mq-fs, 1.3));
+  font-weight: 400;
+}
+ 
+.shop-cat-children .shop-cat-item label:hover {
+  color: var(--secondary);
+}
+ 
+/* ---------------------------------------------------------------
+   نوار چیپ سریع (فقط موبایل/تبلت) — دو سطحی: دسته‌های اصلی + زیردسته
+--------------------------------------------------------------- */
+ 
+.shop-quick-filter {
+  display: none;
+}
+ 
+@media (max-width: 991px) {
+  .shop-quick-filter {
+    display: block;
+    margin-bottom: 16px;
+  }
+}
+ 
+.shop-quick-filter-level1 {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+ 
+.shop-quick-filter-level1::-webkit-scrollbar {
+  display: none;
+}
+ 
+.sqf-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--mq-line);
+  background: #fff;
+  color: var(--mq-ink);
+  font-size: calc(12px * var(--mq-fs, 1.3));
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+ 
+.sqf-chip i {
+  font-size: calc(14px * var(--mq-fs, 1.3));
+  transition: transform 0.2s ease;
+}
+ 
+.sqf-chip.is-selected {
+  background: var(--secondary);
+  border-color: var(--secondary);
+  color: #fff;
+}
+ 
+.sqf-chip-toggle.is-family-active {
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+ 
+.sqf-chip-toggle.is-family-active i {
+  transform: rotate(180deg);
+}
+ 
+.sqf-chip-toggle.is-selected {
+  background: var(--secondary);
+  border-color: var(--secondary);
+  color: #fff;
+}
+ 
+.shop-quick-filter-level2 {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+  scrollbar-width: none;
+  transition: max-height 0.3s ease, opacity 0.25s ease, margin-top 0.3s ease;
+}
+ 
+.shop-quick-filter-level2::-webkit-scrollbar {
+  display: none;
+}
+ 
+.shop-quick-filter-level2.is-open {
+  max-height: 60px;
+  opacity: 1;
+  margin-top: 10px;
+}
+ 
+.sqf-chip-sub {
+  font-size: calc(11px * var(--mq-fs, 1.3));
+  padding: 6px 12px;
+  background: #faf7f2;
+}
+ 
+/* ---------------------------------------------------------------
+   نوار تعداد نتایج + مرتب‌سازی (قرصی)
+--------------------------------------------------------------- */
+ 
+.shop-toolbar-v2 {
+  min-height: 51px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding: 6px 15px 6px 8px;
+  background: #fff;
+  border: 1px solid #dfdce7;
+  border-radius: 40px;
+}
+ 
+.shop-toolbar-v2-count {
+  font-size: calc(11px * var(--mq-fs, 1.3));
+  color: #858297;
+  white-space: nowrap;
+  padding-right: 7px;
+}
+ 
+.shop-toolbar-v2-count strong {
+  color: var(--secondary);
+  font-weight: 700;
+}
+ 
+.shop-sort-v2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: calc(11px * var(--mq-fs, 1.3));
+  color: #78758a;
+}
+ 
+.shop-sort-v2-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: calc(11px * var(--mq-fs, 1.3));
+  color: #78758a;
+  white-space: nowrap;
+}
+ 
+.shop-sort-v2-label i {
+  font-size: calc(14px * var(--mq-fs, 1.3));
+  color: var(--secondary);
+}
+ 
+.shop-sort-v2-options {
+  display: flex;
+  align-items: center;
+  background: #f2f0f7;
+  border-radius: 30px;
+  padding: 3px;
+  gap: 1px;
+}
+ 
+.shop-sort-v2-option {
+  position: relative;
+  padding: 7px 12px;
+  border-radius: 25px;
+  font-size: calc(10px * var(--mq-fs, 1.3));
+  color: #625f79;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+ 
+.shop-sort-v2-option:hover {
+  color: var(--secondary);
+}
+ 
+.shop-sort-v2-option.is-active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 400;
+  box-shadow: 0 2px 5px rgba(36, 28, 88, 0.17);
+}
+ 
+/* لوزی طلایی کوچیک کنار گزینه‌ی فعال، هم‌خانواده با موتیف سایدبار */
+.shop-sort-v2-option.is-active::before {
+  content: "◆";
+  font-size: calc(6px * var(--mq-fs, 1.3));
+  color: var(--white);
+  margin-left: 5px;
+  position: relative;
+  top: -1px;
+}
+ 
+@media (max-width: 760px) {
+  .shop-toolbar-v2 {
+    border-radius: 17px;
+    padding: 12px;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+ 
+  .shop-toolbar-v2-count {
+    padding-right: 0;
+  }
+ 
+  .shop-sort-v2 {
+    width: 100%;
+  }
+ 
+  .shop-sort-v2-label {
+    display: none;
+  }
+ 
+  .shop-sort-v2-options {
+    width: 100%;
+    justify-content: space-between;
+  }
+ 
+  .shop-sort-v2-option {
+    flex: 1;
+    text-align: center;
+    padding: 7px 10px;
+  }
+}
+ 
+@media (max-width: 390px) {
+  .shop-toolbar-v2-count {
+    font-size: calc(10px * var(--mq-fs, 1.3));
+  }
+}
+ 
+/* ---------------------------------------------------------------
+   شبکه محصولات — 3 ستون (فاصله‌ی 20)، از 760px به پایین 2 ستون (فاصله‌ی 11)
+--------------------------------------------------------------- */
+ 
+.shop-product-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 20px;
+}
+ 
+@media (max-width: 1050px) {
+  .shop-product-grid {
+    gap: 13px;
+  }
+}
+ 
+@media (max-width: 760px) {
+  .shop-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 11px;
+  }
+}
+ 
+/* ---------------------------------------------------------------
+   کارت محصول — دقیقاً طبق .product-card فیگما:
+   بالای کارت یه گنبد گرد و کم‌ارتفاع (نیم‌بیضی) با عکسه، و پایینش بخش اطلاعات.
+--------------------------------------------------------------- */
+ 
+.shop-product-card {
+  position: relative;
+  /* بدون این خط، اگه محتوای داخل کارت جا نشه، کل کارت به‌جای
+     جمع‌شدن، از عرض ستونش بیرون می‌زد و کل صفحه رو پهن می‌کرد */
+  min-width: 0;
+  /* هر کارت یک container است: واحد cqw و @container پایین‌تر به «عرض همین کارت» نگاه می‌کنند،
+     نه عرض صفحه. پس چه ۳ ستون باشد چه ۲ ستون، متن و چیدمان داخل کارت درست می‌شود */
+  container-type: inline-size;
+  container-name: spc;
+  /* ستونی تا بخش پایین (قیمت و دکمه‌ها) همیشه ته کارت بنشیند و کارت‌های هم‌ردیف هم‌قد شوند */
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+ 
+/* سایه با drop-shadow تا شکل گنبدی کارت رو دنبال کنه (box-shadow مستطیلی می‌شد) */
+.shop-product-card:hover {
+  transform: translateY(-4px);
+  filter: drop-shadow(0 12px 16px rgba(36, 28, 88, 0.12));
+}
+ 
+/* ناحیه‌ی عکس: نسبت 1:1 (همون تناسب کارت فیگما، که ارتفاع عکسش تقریباً برابر عرض کارت بود)
+   تا با عریض‌تر شدن کارت‌ها، گنبد بالای کارت هم‌شکل بمونه.
+   دو عکس داخلش روی هم می‌شینن و موقع هاور محو-ظاهر می‌شن */
+.shop-product-card-image-wrap {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background-color: var(--mq-card-blue);
+  border: 1px solid var(--mq-card-border);
+  /* گنبد گرد و کم‌ارتفاع: شعاع افقی = نصف عرض، شعاع عمودی = 40٪ ارتفاع عکس
+     (قبلاً نیم‌دایره‌ی کامل بود و بلندتر). برای بلندتر/کوتاه‌تر شدن فقط 40٪ رو عوض کن */
+  border-top-left-radius: 50% 40%;
+  border-top-right-radius: 50% 40%;
+}
+ 
+.shop-product-card-image-link {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+ 
+.shop-product-card-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.35s ease;
+}
+ 
+/* جایگزین محلی وقتی محصول عکس نداره */
+.shop-product-card-image-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #ebeaf0;
+  color: #a3a1b2;
+  font-size: calc(13px * var(--mq-fs, 1.3));
+}
+ 
+.shop-product-card-image-empty i {
+  font-size: calc(34px * var(--mq-fs, 1.3));
+}
+ 
+.shop-product-card-image-primary {
+  opacity: 1;
+  z-index: 1;
+}
+ 
+.shop-product-card-image-secondary {
+  opacity: 0;
+  z-index: 2;
+}
+ 
+.shop-product-card-image-wrap:hover .shop-product-card-image-secondary {
+  opacity: 1;
+}
+ 
+/* برچسب ناموجود — موقعیت و اندازه مثل .product-badge فیگما
+   (پایین‌راست عکس)؛ رنگش عمداً مسی/قرمز مونده تا «ناموجود» دیده بشه */
+.shop-product-card-badge {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 3;
+  padding: 4px 11px;
+  border-radius: 20px;
+  background: var(--mq-wine);
+  color: #fff;
+  font-size: clamp(9px, 3.6cqw, calc(10px * var(--mq-fs, 1.3)));
+  font-weight: 700;
+  line-height: 1.5;
+}
+ 
+/* دکمه‌ی علاقه‌مندی کنار دکمه‌ی سبد خرید (ظاهرش از .spc-icon-btn می‌آد)؛
+   وقتی فعاله، پر و مسی‌قرمز می‌شه */
+.spc-icon-btn.spc-favorite-btn.is-active {
+  background: #a74f56;
+  border-color: #a74f56;
+  color: #fff;
+}
+ 
+/* ---------- بخش اطلاعات ---------- */
+ 
+.shop-product-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  /* فاصله‌ی داخلی از روی عرض کارت: در کارت باریک کمتر، در کارت پهن همان مقدار فیگما (18px) */
+  padding: clamp(11px, 6cqw, 18px) clamp(11px, 6cqw, 18px) clamp(11px, 5.6cqw, 17px);
+  background: var(--mq-surface);
+  border: 1px solid var(--mq-card-border);
+  border-top: none;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+ 
+/* برچسب دسته‌بندی: مسی، وزن معمولی */
+.shop-product-card-category {
+  font-size: clamp(9px, 3.8cqw, calc(10px * var(--mq-fs, 1.3)));
+  font-weight: 400;
+  color: var(--mq-wine);
+}
+ 
+.shop-product-card-title-link {
+  text-decoration: none;
+}
+ 
+/* عنوان: وزن 700، رنگ سرمه‌ای برند. در کارت پهن تک‌خطی با ... (طبق فیگما)؛
+   در کارت باریک (پایین‌تر) تا ۲ خط می‌آید تا اسم کامل‌تر دیده شود */
+.shop-product-card-title {
+  display: block;
+  font-size: clamp(12px, 6.4cqw, calc(14px * var(--mq-fs, 1.3)));
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--primary);
+  margin: 7px 0 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+ 
+.shop-product-card-bottom {
+  /* همیشه ته کارت می‌نشیند، حتی اگر اسم یک خط یا دو خط باشد */
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+ 
+/* قیمت: عدد پررنگ + «تومان» کوچک‌تر، هم‌تراز baseline، رنگ #076c83.
+   عدد هرگز از ۱۳px کوچک‌تر نمی‌شود و هرگز با «…» بریده نمی‌شود؛ اگر واقعاً جا نشد،
+   «تومان» به خط بعد می‌رود (flex-wrap) ولی عدد کامل می‌ماند */
+.shop-product-card-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 5px;
+  color: var(--mq-price);
+  min-width: 0;
+}
+ 
+.shop-product-card-price strong {
+  font-size: clamp(13px, 7.6cqw, calc(15px * var(--mq-fs, 1.3)));
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+ 
+.shop-product-card-price span {
+  font-size: clamp(10px, 4.6cqw, calc(10px * var(--mq-fs, 1.3)));
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+ 
+/* دکمه‌ی سبد خرید — مثل .add-button فیگما */
+.shop-product-card-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+ 
+.spc-actions-default {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+ 
+.spc-icon-btn {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid #b9dfe7;
+  background: #f1fafb;
+  color: var(--secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+ 
+.spc-icon-btn i {
+  font-size: calc(16px * var(--mq-fs, 1.3));
+  color: inherit;
+}
+ 
+.spc-icon-btn:hover {
+  background: var(--secondary);
+  border-color: var(--secondary);
+  color: #fff;
+}
+ 
+/* دکمه‌ی سبد خرید محصول ناموجود */
+.spc-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: #f1fafb;
+  border-color: #b9dfe7;
+  color: var(--secondary);
+}
+ 
+/* حالت «افزوده‌شد»: انتخاب تعداد + لینک مشاهده سبد خرید
+   (فعلاً فقط نمایشی است؛ تا ساخت سیستم واقعی سبد خرید ذخیره نمی‌شود) */
+.spc-actions-added {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+ 
+.spc-qty-stepper {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--secondary);
+  border-radius: 999px;
+  overflow: hidden;
+}
+ 
+.spc-qty-stepper button {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: #fff;
+  color: var(--secondary);
+  font-size: calc(14px * var(--mq-fs, 1.3));
+  line-height: 1;
+  cursor: pointer;
+}
+ 
+.spc-qty-stepper button:hover {
+  background: var(--secondary);
+  color: #fff;
+}
+ 
+.spc-qty-value {
+  min-width: 20px;
+  text-align: center;
+  font-size: calc(12px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  color: var(--mq-ink);
+}
+ 
+.spc-view-cart-link {
+  font-size: calc(10px * var(--mq-fs, 1.3));
+  color: var(--secondary);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+ 
+.shop-empty-state {
+  text-align: center;
+  padding: 100px 20px;
+  color: #899597;
+  font-size: calc(13px * var(--mq-fs, 1.3));
+  grid-column: 1 / -1;
+}
+ 
+/* ---------- موبایل (≤760px): فقط اندازه‌ی دکمه‌ها و اسکلتون؛
+   اندازه‌ی متن‌ها دیگر اینجا ثابت نیست و از روی عرض کارت (cqw) می‌آید ---------- */
+@media (max-width: 760px) {
+  .spc-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+ 
+  .spc-icon-btn i {
+    font-size: calc(14px * var(--mq-fs, 1.3));
+  }
+ 
+  .shop-skeleton-body {
+    padding: 12px;
+  }
+}
+ 
+/* ---------- کارت باریک (عرض کارت ≤ 250px): استراتژی نمایش کامل قیمت ----------
+   موبایل (۲ ستون) و بازه‌ی ۹۹۲–۱۱۰۰px (۳ ستون کنار سایدبار) به این حالت می‌رسند.
+   قیمت یک ردیف کامل می‌گیرد و دکمه‌ها زیرش می‌آیند، پس هیچ‌وقت عرض قیمت را نمی‌خورند. */
+@container spc (max-width: 250px) {
+  .shop-product-card-title {
+    display: -webkit-box;
+    min-height: 3em;
+    margin: 5px 0 10px;
+    white-space: normal;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+ 
+  .shop-product-card-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+  }
+ 
+  .shop-product-card-actions {
+    width: 100%;
+  }
+ 
+  .spc-actions-default {
+    width: 100%;
+    gap: 7px;
+  }
+ 
+  /* دکمه‌ی سبد خرید: قرص پهن (هدف لمسی بزرگ‌تر) کنار دکمه‌ی گرد علاقه‌مندی */
+  .spc-actions-default .spc-cart-btn {
+    flex: 1;
+    width: auto;
+    height: 36px;
+    border-radius: 999px;
+  }
+ 
+  .spc-actions-default .spc-favorite-btn {
+    width: 36px;
+    height: 36px;
+  }
+ 
+  .spc-actions-added {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+ 
+/* ---------------------------------------------------------------
+   اسکلتون لودینگ — هم‌شکل کارت واقعی (همون گنبد و ارتفاع عکس)، چون
+   مستقیم داخل همون گرید اصلی اضافه می‌شه؛ همیشه ادامه‌ی همون ردیفه.
+--------------------------------------------------------------- */
+ 
+.shop-infinite-sentinel {
+  height: 1px;
+}
+ 
+.shop-skeleton-card {
+  position: relative;
+  min-width: 0;
+}
+ 
+.shop-skeleton-image,
+.shop-skeleton-line {
+  background: linear-gradient(90deg, #ece9f2 25%, #f5f3f8 37%, #ece9f2 63%);
+  background-size: 400% 100%;
+  animation: shop-skeleton-shimmer 1.4s ease infinite;
+}
+ 
+.shop-skeleton-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--mq-card-border);
+  border-top-left-radius: 50% 40%;
+  border-top-right-radius: 50% 40%;
+}
+ 
+.shop-skeleton-body {
+  padding: 18px 18px 17px;
+  background: var(--mq-surface);
+  border: 1px solid var(--mq-card-border);
+  border-top: none;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+ 
+.shop-skeleton-line {
+  height: 12px;
+  border-radius: 4px;
+}
+ 
+.shop-skeleton-line-title {
+  width: 70%;
+  margin-bottom: 14px;
+}
+ 
+.shop-skeleton-line-price {
+  width: 40%;
+}
+ 
+@keyframes shop-skeleton-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+ 
+/* ---------------------------------------------------------------
+   دکمه‌ی برگشت به بالا
+--------------------------------------------------------------- */
+ 
+.shop-back-to-top {
+  position: fixed;
+  /* بالاتر از دکمه‌ی شناور پشتیبانی (همون گوشه) */
+  bottom: 92px;
+  left: 24px;
+  z-index: 400;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--secondary);
+  color: #fff;
+  font-size: calc(20px * var(--mq-fs, 1.3));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(36, 28, 88, 0.22);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+ 
+.shop-back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+ 
+.shop-back-to-top:hover {
+  background: var(--primary);
+}
+ 
+/* ---------------------------------------------------------------
+   فیلتر قیمت
+   (توی دسکتاپ داخل سایدبار؛ توی موبایل با JS به #shop-price-slot-mobile منتقل می‌شه)
+--------------------------------------------------------------- */
+ 
+.shop-price-slot {
+  border-top: 1px solid #e9e3d8;
+  margin-top: 16px;
+}
+ 
+/* جایگاه موبایل: فقط زیر ۹۹۲px دیده می‌شه، و اگه خالی بود اصلاً کادرش نمایش داده نمی‌شه */
+.shop-price-slot-mobile {
+  display: none;
+}
+ 
+@media (max-width: 991px) {
+  .shop-price-slot-mobile {
+    display: block;
+    margin-bottom: 16px;
+    padding: 0 14px;
+    background: #fff;
+    border: 1px solid var(--mq-line);
+    border-radius: 14px;
+  }
+ 
+  .shop-price-slot-mobile:empty {
+    display: none;
+  }
+ 
+  .shop-price-slot-mobile .shop-price-filter-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+ 
+  /* ردیفِ عنوان = یک گزینه‌ی قابل لمس (مثل چیپ‌ها/آکاردئون) */
+  .shop-price-slot-mobile .shop-price-filter-title {
+    margin: 0;
+    height: 48px;
+    cursor: pointer;
+  }
+ 
+  .shop-price-slot-mobile .spf-summary {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    font-size: calc(11px * var(--mq-fs, 1.3));
+    font-weight: 400;
+    color: var(--secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+ 
+  .shop-price-slot-mobile .spf-chevron {
+    display: block;
+    margin-right: auto;
+    font-size: calc(18px * var(--mq-fs, 1.3));
+    color: var(--secondary);
+    transition: transform 0.2s ease;
+  }
+ 
+  /* وقتی خلاصه نیست (فیلتر فعال نیست)، فلش خودش به انتها می‌چسبه */
+  .shop-price-slot-mobile .spf-summary:empty {
+    flex: 0;
+  }
+ 
+  /* بدنه‌ی فیلتر: پیش‌فرض بسته، با لمس عنوان باز می‌شه */
+  .shop-price-slot-mobile .shop-price-filter-body {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    padding-bottom: 0;
+    transition: max-height 0.3s ease, opacity 0.2s ease, padding-bottom 0.3s ease;
+  }
+ 
+  .shop-price-slot-mobile .shop-price-filter.is-open .shop-price-filter-body {
+    max-height: 320px;
+    opacity: 1;
+    padding-bottom: 14px;
+  }
+ 
+  .shop-price-slot-mobile .shop-price-filter.is-open .spf-chevron {
+    transform: rotate(180deg);
+  }
+}
+ 
+.shop-price-filter-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: right;
+  font-size: calc(14px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  color: var(--primary);
+  margin: 16px 0 14px;
+  cursor: default;
+}
+ 
+/* فلش و خلاصه‌ی بازه فقط توی موبایل (حالت جمع‌شونده) دیده می‌شن */
+.spf-chevron,
+.spf-summary {
+  display: none;
+}
+ 
+.shop-price-filter-title i {
+  color: var(--mq-wine);
+  font-size: calc(16px * var(--mq-fs, 1.3));
+}
+ 
+.shop-price-filter-fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+ 
+.spf-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+ 
+.spf-label {
+  font-size: calc(12px * var(--mq-fs, 1.3));
+  color: #78758a;
+  flex-shrink: 0;
+  width: 18px;
+}
+ 
+.spf-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #dfdce7;
+  border-radius: 10px;
+  font-size: calc(13px * var(--mq-fs, 1.3));
+  color: var(--mq-ink);
+  direction: ltr;
+  text-align: right;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+ 
+.spf-input:focus {
+  border-color: var(--secondary);
+}
+ 
+.spf-input::placeholder {
+  color: #b3b1c0;
+}
+ 
+.spf-unit {
+  font-size: calc(10px * var(--mq-fs, 1.3));
+  color: #999991;
+  margin: 8px 0 12px;
+}
+ 
+.spf-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+ 
+.spf-apply {
+  flex: 1;
+  height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: #fff;
+  font-size: calc(12px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+ 
+.spf-apply:hover {
+  background: var(--primary);
+}
+ 
+.spf-clear {
+  font-size: calc(11px * var(--mq-fs, 1.3));
+  color: var(--mq-wine);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+ 
+.spf-clear:hover {
+  color: var(--primary);
+}
+ 
+/* ---------------------------------------------------------------
+   بازگرداندن جای اسکرول بعد از برگشت از صفحه‌ی محصول
+   (تا کارت‌ها لود و اسکرول برگردونده بشه، یه پرده‌ی ملایم جلوی پرش رو می‌گیره)
+--------------------------------------------------------------- */
+ 
+.shop-restore-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(250, 249, 246, 0.92);
+}
+ 
+.shop-restore-spinner {
+  width: 42px;
+  height: 42px;
+  border: 3px solid var(--mq-line);
+  border-top-color: var(--secondary);
+  border-radius: 50%;
+  animation: shop-restore-spin 0.8s linear infinite;
+}
+ 
+@keyframes shop-restore-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+ 

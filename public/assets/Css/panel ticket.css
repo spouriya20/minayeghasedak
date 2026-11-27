@@ -1,0 +1,111 @@
+/* Panel Ticket Layout */
+.panel-ticket-layout {
+  background-color: var(--secondary);
+  border: 1px solid var(--grey220);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.panel-ticket-layout .title {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+.panel-ticket-layout .inner-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Ticket Item */
+.panel-ticket-layout .inner-layout .ticket-item {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background-color: var(--white);
+  padding: 20px;
+  border: 1px solid var(--grey220);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.panel-ticket-layout .inner-layout .ticket-item hr {
+  border: 1px solid var(--grey220);
+}
+
+.panel-ticket-layout .inner-layout .ticket-item .top,
+.panel-ticket-layout .inner-layout .ticket-item .bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-ticket-layout .inner-layout .ticket-item .top p:nth-child(1) {
+  font-weight: bold;
+}
+
+.panel-ticket-layout .inner-layout .ticket-item .top .date {
+  font-size: 12px;
+}
+
+.panel-ticket-layout .inner-layout .ticket-item .bottom button {
+  padding: 5px 15px;
+  background-color: var(--primary);
+  border: 1px solid var(--grey220);
+  color: var(--white);
+  border-radius: 50px;
+  transition: all 0.5s ease;
+  cursor: pointer;
+}
+
+.panel-ticket-layout .inner-layout .ticket-item .bottom button:hover {
+  background-color: var(--secondary);
+  border: 1px solid var(--grey220);
+  color: var(--primary);
+}
+
+@media (max-width: 687px) {
+  .panel-ticket-layout .inner-layout .ticket-item .bottom {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+/* Empty Ticket */
+.panel-empty-ticket-layout {
+  background-color: var(--secondary);
+  border: 1px solid var(--grey220);
+  padding: 20px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.panel-empty-ticket-layout .title {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+.panel-empty-ticket-layout > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  background-color: var(--white);
+  padding: 20px;
+  border: 1px solid var(--grey220);
+  border-radius: 8px;
+}
+
+.panel-empty-ticket-layout > div img {
+  width: 150px;
+}

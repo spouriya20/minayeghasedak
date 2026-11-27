@@ -1,0 +1,202 @@
+{
+  "menu": [
+    {
+      "menuHeader": "پنل مدیریت"
+    },
+    {
+      "url": "admin/ecommerce/dashboard",
+      "name": "داشبورد",
+      "icon": "menu-icon tf-icons mdi mdi-home-outline",
+      "slug": "admin.ecommerce.dashboard"
+    },
+    {
+      "name": "فروشگاه",
+      "icon": "menu-icon tf-icons mdi mdi-cart-outline",
+      "slug": "admin.ecommerce",
+      "submenu": [
+        {
+          "name": "محصولات",
+          "slug": "admin.ecommerce.product",
+          "submenu": [
+            {
+              "url": "admin/ecommerce/product/list",
+              "name": "لیست محصولات",
+              "slug": "admin.ecommerce.product.list"
+            },
+            {
+              "url": "admin/ecommerce/product/add",
+              "name": "افزودن محصول",
+              "slug": "admin.ecommerce.product.add"
+            }
+          ]
+        },
+        {
+          "name": "دسته‌بندی‌ها",
+          "slug": "admin.ecommerce.category",
+          "submenu": [
+            {
+              "url": "admin/ecommerce/category/list",
+              "name": "لیست دسته‌بندی‌ها",
+              "slug": "admin.ecommerce.category.list"
+            },
+            {
+              "url": "admin/ecommerce/category/add",
+              "name": "افزودن دسته‌بندی",
+              "slug": "admin.ecommerce.category.add"
+            }
+          ]
+        },
+        {
+          "name": "سفارشات",
+          "slug": "admin.ecommerce.order",
+          "submenu": [
+            {
+              "url": "admin/ecommerce/order/list",
+              "name": "لیست سفارشات",
+              "slug": "admin.ecommerce.order.list"
+            }
+          ]
+        },
+        {
+          "name": "کدهای تخفیف",
+          "slug": "admin.ecommerce.coupon",
+          "submenu": [
+            {
+              "url": "admin/ecommerce/coupon/list",
+              "name": "لیست کدهای تخفیف",
+              "slug": "admin.ecommerce.coupon.list"
+            },
+            {
+              "url": "admin/ecommerce/coupon/add",
+              "name": "ساخت کد تخفیف",
+              "slug": "admin.ecommerce.coupon.create"
+            }
+          ]
+        },
+        {
+          "name": "مشتریان",
+          "slug": "admin.ecommerce.customer",
+          "submenu": [
+            {
+              "url": "admin/ecommerce/customer/all",
+              "name": "همه مشتریان",
+              "slug": "admin.ecommerce.customer.all"
+            }
+          ]
+        },
+        {
+          "url": "admin/ecommerce/manage/reviews",
+          "name": "مدیریت نظرات",
+          "slug": "admin.ecommerce.manage.reviews"
+        },
+        {
+          "name": "پیام‌های تماس",
+          "url": "admin/ecommerce/contact/messages",
+          "slug": "admin.ecommerce.contact.messages"
+        },
+        {
+          "name": "صفحه اصلی سایت",
+          "slug": "admin.ecommerce.homepage",
+          "submenu": [
+            {
+              "url": "admin/ecommerce/homepage/newest",
+              "name": "جدیدترین محصولات",
+              "slug": "admin.ecommerce.homepage.newest"
+            },
+            {
+              "url": "admin/ecommerce/homepage/bestseller",
+              "name": "محصولات پرفروش",
+              "slug": "admin.ecommerce.homepage.bestseller"
+            },
+            {
+              "url": "admin/ecommerce/homepage/special-offer",
+              "name": "پیشنهاد شگفت‌انگیز",
+              "slug": "admin.ecommerce.homepage.special-offer"
+            },
+            {
+              "url": "admin/ecommerce/poster",
+              "name": "پوسترها",
+              "slug": "admin.ecommerce.poster" }
+          ]
+        },
+        {
+          "name": "تنظیمات",
+          "slug": "admin.ecommerce.settings",
+          "submenu": [
+            {
+              "url": "admin/ecommerce/settings/details",
+              "name": "اطلاعات فروشگاه",
+              "slug": "admin.ecommerce.settings.details"
+            },
+            {
+              "url": "admin/ecommerce/settings/shipping",
+              "name": "ارسال و تحویل",
+              "slug": "admin.ecommerce.settings.shipping"
+            },
+            {
+              "url": "admin/ecommerce/settings/checkout",
+              "name": "تسویه حساب و سفارش",
+              "slug": "admin.ecommerce.settings.checkout"
+            },
+            {
+              "url": "admin/ecommerce/settings/payments",
+              "name": "پرداخت‌ها",
+              "slug": "admin.ecommerce.settings.payments"
+            },
+            {
+              "url": "admin/ecommerce/settings/invoice",
+              "name": "فاکتور",
+              "slug": "admin.ecommerce.settings.invoice"
+            },
+            {
+              "url": "admin/ecommerce/settings/notifications",
+              "name": "اعلان‌ها و پیامک",
+              "slug": "admin.ecommerce.settings.notifications"
+            },
+            
+            {
+              "url": "admin/ecommerce/settings/about",
+              "name": "صفحه درباره ما",
+              "slug": "admin.ecommerce.settings.about"
+            },
+            {
+              "url": "admin/ecommerce/settings/contact",
+              "name": "صفحه تماس با ما",
+              "slug": "admin.ecommerce.settings.contact"
+            },
+            {
+              "url": "admin/ecommerce/settings/rule",
+              "name": "صفحه قوانین خرید",
+              "slug": "admin.ecommerce.settings.rule"
+            },
+            {
+              "url": "admin/ecommerce/settings/footer",
+              "name": "فوتر سایت",
+              "slug": "admin.ecommerce.settings.footer"
+            },
+            { "url": "admin/ecommerce/settings/map",
+            "name": "موقعیت روی نقشه",
+            "slug": "admin.ecommerce.settings.map" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "بلاگ",
+      "icon": "menu-icon tf-icons mdi mdi-post-outline",
+      "slug": "admin.ecommerce.blog",
+      "submenu": [
+        {
+          "url": "admin/ecommerce/blog/list",
+          "name": "لیست مقالات",
+          "slug": "admin.ecommerce.blog.list"
+        },
+        {
+          "url": "admin/ecommerce/blog/add",
+          "name": "افزودن مقاله",
+          "slug": "admin.ecommerce.blog.add"
+        }
+      ]
+    }
+  ]
+}

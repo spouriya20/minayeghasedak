@@ -1,0 +1,435 @@
+/* ===================================================================
+   مینای قاصدک - صفحه‌ی تماس با ما
+   فقط استایل‌های اختصاصی این صفحه (.ct-*). سرصفحه و عنوان بخش‌ها
+   (.st-hero، .st-section-*) از static-v2.css می‌آیند؛ آن فایل هم باید
+   قبل از این فایل در صفحه لینک شود.
+=================================================================== */
+ 
+/* ---------------------------------------------------------------
+   بخش ۳ — تماس با ما
+--------------------------------------------------------------- */
+ 
+/* چیدمان: پنل راه‌های ارتباطی (راست) + فرم (چپ) */
+.ct-layout {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  margin-bottom: 72px;
+}
+ 
+@media (max-width: 960px) {
+  .ct-layout {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 56px;
+  }
+}
+ 
+/* فرم خاموش است: پنل راه‌های ارتباطی تنها می‌ماند و وسط صفحه می‌نشیند */
+.ct-layout-solo {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+}
+ 
+/* پنل راه‌های ارتباطی: همان نوار سرمه‌ای با خط طلایی پایین پنل پشتیبانی */
+.ct-info {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 32px;
+  background: var(--primary);
+  border-bottom: 3px solid var(--white);
+  border-radius: 20px;
+  color: #fff;
+}
+ 
+.ct-info-title {
+  margin: 0;
+  font-size: calc(18px * var(--mq-fs, 1.3));
+  font-weight: 800;
+  line-height: 1.6;
+}
+ 
+.ct-info-text {
+  margin: -10px 0 0;
+  font-size: calc(11.5px * var(--mq-fs, 1.3));
+  line-height: 2;
+  color: rgba(255, 255, 255, 0.75);
+}
+ 
+.ct-ways {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+ 
+.ct-way {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  color: #fff;
+  text-decoration: none;
+}
+ 
+a.ct-way:hover .ct-way-value {
+  color: #f1d9a8;
+}
+ 
+.ct-way-icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  color: #f1d9a8;
+  font-size: calc(18px * var(--mq-fs, 1.3));
+}
+ 
+.ct-way-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+ 
+.ct-way-label {
+  font-size: calc(10px * var(--mq-fs, 1.3));
+  color: rgba(255, 255, 255, 0.6);
+}
+ 
+.ct-way-value {
+  font-size: calc(12.5px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  transition: color 0.15s ease;
+}
+ 
+/* ایمیل و شماره چپ‌به‌راست‌اند؛ در ستون راست‌چین هم‌ردیف بقیه بمانند */
+.ct-way-value[dir="ltr"] {
+  text-align: right;
+}
+ 
+.ct-channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+ 
+.ct-channel {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  color: #fff;
+  font-size: calc(18px * var(--mq-fs, 1.3));
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+ 
+.ct-channel svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+ 
+.ct-channel:hover {
+  background: #fff;
+  color: var(--primary);
+}
+ 
+.ct-map-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 22px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  color: #fff;
+  font-size: calc(11.5px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+ 
+.ct-map-btn i {
+  font-size: calc(16px * var(--mq-fs, 1.3));
+}
+ 
+.ct-map-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #fff;
+}
+ 
+/* کارت فرم */
+.ct-form-card {
+  min-width: 0;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid var(--mq-card-border);
+  border-radius: 20px;
+  /* وقتی با #contact-form به صفحه می‌آییم، هدر چسبان فرم را نپوشاند */
+  scroll-margin-top: 110px;
+}
+ 
+.ct-form-title {
+  margin: 0 0 6px;
+  font-size: calc(20px * var(--mq-fs, 1.3));
+  font-weight: 800;
+  line-height: 1.6;
+  color: var(--primary);
+}
+ 
+.ct-form-sub {
+  margin: 0 0 24px;
+  font-size: calc(11.5px * var(--mq-fs, 1.3));
+  line-height: 2;
+  color: #78758a;
+}
+ 
+.ct-alert {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: calc(12px * var(--mq-fs, 1.3));
+  line-height: 1.9;
+}
+ 
+.ct-alert-success {
+  background: #e9f6ee;
+  color: #2d7a4d;
+}
+ 
+.ct-alert-error {
+  background: #f6ece9;
+  color: #a96e5a;
+}
+ 
+.ct-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 18px;
+}
+ 
+@media (max-width: 640px) {
+  .ct-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+ 
+.ct-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+ 
+.ct-field-full {
+  grid-column: 1 / -1;
+}
+ 
+.ct-label {
+  font-size: calc(11.5px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  color: var(--mq-ink);
+}
+ 
+.ct-label small {
+  font-size: 0.9em;
+  font-weight: 400;
+  color: #9a98a8;
+}
+ 
+.ct-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  background: #fff;
+  border: 1px solid #dfdce7;
+  border-radius: 12px;
+  font-size: calc(12.5px * var(--mq-fs, 1.3));
+  color: var(--mq-ink);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+ 
+.ct-input:focus {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(8, 125, 153, 0.12);
+}
+ 
+.ct-input.is-invalid {
+  border-color: #a74f56;
+}
+ 
+/* موبایل و ایمیل چپ‌به‌راست تایپ می‌شوند ولی در ستون راست‌چین از راست شروع شوند */
+.ct-input-ltr {
+  text-align: right;
+}
+ 
+.ct-textarea {
+  height: auto;
+  min-height: 150px;
+  padding: 12px 14px;
+  line-height: 2;
+  resize: vertical;
+}
+ 
+.ct-error {
+  margin: 0;
+  font-size: calc(10.5px * var(--mq-fs, 1.3));
+  color: #a74f56;
+}
+ 
+/* تله‌ی ربات‌ها: از دید و صفحه‌خوان کنار گذاشته می‌شود.
+   عمداً با left:-9999px بیرون برده نمی‌شود: در صفحه‌ی راست‌به‌چپ، عنصری که بیرون از لبه‌ی چپ
+   باشد صفحه را به چپ پهن می‌کند و اسکرول افقی می‌سازد. این‌جا در جای خودش، یک پیکسل و برش‌خورده می‌ماند. */
+.ct-hp {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+ 
+.ct-actions {
+  align-items: flex-start;
+}
+ 
+.ct-submit {
+  height: 50px;
+  padding: 0 40px;
+  background: var(--primary);
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font-size: calc(13px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+ 
+.ct-submit:hover:not(:disabled) {
+  background: var(--secondary);
+}
+ 
+.ct-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+ 
+/* پرسش‌های پرتکرار: <details> بومی مرورگر، بدون نیاز به جاوااسکریپت */
+.ct-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+  gap: 48px;
+  align-items: start;
+}
+ 
+@media (max-width: 960px) {
+  .ct-faq {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+ 
+.ct-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+ 
+.ct-faq-item {
+  background: #fff;
+  border: 1px solid var(--mq-card-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+ 
+.ct-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  list-style: none;
+  cursor: pointer;
+  font-size: calc(12.5px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  line-height: 1.8;
+  color: var(--primary);
+  transition: color 0.15s ease;
+}
+ 
+.ct-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+ 
+.ct-faq-item summary::after {
+  content: "+";
+  flex-shrink: 0;
+  font-size: calc(20px * var(--mq-fs, 1.3));
+  font-weight: 400;
+  line-height: 1;
+  color: var(--secondary);
+}
+ 
+.ct-faq-item[open] summary {
+  color: var(--secondary);
+}
+ 
+.ct-faq-item[open] summary::after {
+  content: "\2212";
+}
+ 
+.ct-faq-answer {
+  padding: 0 22px 20px;
+  font-size: calc(12px * var(--mq-fs, 1.3));
+  line-height: 2.1;
+  color: #6f6c82;
+}
+ 
+.ct-faq-answer p {
+  margin: 0;
+}
+ 
+.ct-faq-answer ul {
+  margin: 0;
+  padding-right: 1.4em;
+}
+ 
+.ct-faq-answer li::marker {
+  color: var(--white);
+}
+ 
+.ct-faq-answer a {
+  color: var(--secondary);
+  text-decoration: underline;
+}
+ 
+@media (max-width: 760px) {
+  .ct-info,
+  .ct-form-card {
+    padding: 24px 20px;
+  }
+ 
+  .ct-submit {
+    width: 100%;
+  }
+}
+ 

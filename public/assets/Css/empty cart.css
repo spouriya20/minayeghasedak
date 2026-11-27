@@ -1,0 +1,40 @@
+/* Emty Cart Layout */
+.emty-cart-layout {
+  margin: 50px 0;
+  background-color: var(--secondary);
+  border-radius: 8px;
+  border: 1px solid rgb(220, 220, 220);
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.emty-cart-layout div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: justify;
+  text-align-last: center;
+}
+
+.emty-cart-layout div p:nth-child(1) {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+.emty-cart-layout button {
+  background-color: var(--primary);
+  padding: 5px 25px;
+  border-radius: 50px;
+  transition: all 0.5s ease;
+  cursor: pointer;
+  border: 1px solid rgb(220, 220, 220);
+    color: var(--white);
+}
+
+.emty-cart-layout button:hover {
+  background-color: var(--white);
+  color: var(--primary);
+}

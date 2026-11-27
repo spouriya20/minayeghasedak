@@ -1,0 +1,813 @@
+/* ===================================================================
+   مینای قاصدک - استاندارد رابط (فونت، دکمه‌ها، جستجو، کلیدهای صفحه‌کلید)
+   این فایل «آخر از همه» لود می‌شود و روی استایل‌های قبلی می‌نشیند.
+   (در layouts/app ، layouts/auth و errors/layout بعد از main.css لینک شده است)
+
+   ۱) اندازه‌ی استاندارد فونت: فقط همین یک عدد (--mq-fs) کل سایت را کوچک/بزرگ می‌کند
+   ۲) اندازه‌ی استاندارد دکمه‌ها
+   ۳) پنل جستجوی شناور (روی هدر می‌نشیند و چیدمان هدر را به‌هم نمی‌ریزد)
+   ۴) منوی دسته‌بندی با صفحه‌کلید، حلقه‌ی فوکوس، لینک «پرش به محتوا»، راهنمای میانبرها
+   ۵) اصلاح قیمت خط‌خورده‌ی سبد خرید کشویی
+=================================================================== */
+
+/* ---------------------------------------------------------------
+   ۱) فونت: قبلاً ۱٫۳ و ۱٫۱۵ بود که خیلی بزرگ بود.
+   ۱ = دقیقاً اندازه‌ی فیگما. اگر هنوز بزرگ/کوچک بود فقط این دو عدد را عوض کن.
+--------------------------------------------------------------- */
+:root {
+  --mq-fs: 1.1;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --mq-fs: 1;
+  }
+}
+
+/* ---------------------------------------------------------------
+   ۲) دکمه‌های استاندارد (ارتفاع ۴۲ تا ۴۸ پیکسل، به‌جای ۴۸ تا ۵۲)
+--------------------------------------------------------------- */
+.au-submit { height: 48px; }
+.au-input { height: 46px; }
+.au-code { height: 56px; }
+.er-btn { height: 44px; padding: 0 26px; }
+.er-search input { height: 44px; }
+.ab-cta-btn { height: 42px; padding: 0 24px; }
+.support-fab { height: 48px; padding: 0 20px 0 16px; }
+.support-fab.is-compact { width: 48px; }
+
+@media (max-width: 760px) {
+  .support-fab { width: 48px; padding: 0; }
+}
+
+/* ---------------------------------------------------------------
+   هدر: «حساب کاربری» هیچ‌وقت از کادر هدر بیرون نمی‌زند
+--------------------------------------------------------------- */
+.site-header-actions { min-width: 0; }
+
+.site-header .site-account-label {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1180px) {
+  .site-header .site-account-label { display: none; }
+}
+
+/* ---------------------------------------------------------------
+   ۳) پنل جستجو
+--------------------------------------------------------------- */
+.mq-search-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 690;
+  background: rgba(36, 28, 88, 0.45);
+}
+
+.mq-search-backdrop[hidden],
+.mq-search[hidden],
+.mq-keys[hidden] {
+  display: none;
+}
+
+.mq-search {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 700;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) var(--mq-gutter, 16px) 14px;
+  background: var(--mq-header-bg, #FFFCF7);
+  border-bottom: 1px solid var(--mq-header-border, #E9DFCF);
+  box-shadow: 0 18px 40px rgba(36, 28, 88, 0.18);
+}
+
+.mq-search-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.mq-search-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  background: #fff;
+  border: 1.5px solid var(--mq-line, #E6E3EB);
+  border-radius: 999px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mq-search-form:focus-within {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(8, 125, 153, 0.12);
+}
+
+.mq-search-ic {
+  flex-shrink: 0;
+  padding: 0 12px 0 4px;
+  font-size: calc(19px * var(--mq-fs, 1.1));
+  color: var(--secondary);
+}
+
+.mq-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: calc(13px * var(--mq-fs, 1.1));
+  color: var(--mq-ink);
+}
+
+.mq-search-input::placeholder { color: #a9a7b8; }
+
+/* ضربدر پیش‌فرض مرورگر برای input[type=search] حذف می‌شود (دکمه‌ی بستن خودمان داریم) */
+.mq-search-input::-webkit-search-cancel-button { display: none; }
+
+.mq-search-submit {
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 22px;
+  background: var(--primary);
+  border-radius: 999px;
+  color: #fff;
+  font-size: calc(12px * var(--mq-fs, 1.1));
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.mq-search-submit:hover { background: var(--secondary); }
+
+.mq-search-close {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: var(--mq-sort-bg, #F2F0F7);
+  border-radius: 50%;
+  color: var(--mq-ink);
+  font-size: calc(18px * var(--mq-fs, 1.1));
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mq-search-close:hover { background: var(--secondary); color: #fff; }
+
+.mq-search-drop {
+  display: none;
+  max-height: min(420px, 60vh);
+  margin-top: 10px;
+  padding: 6px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--mq-line, #E6E3EB);
+  border-radius: 16px;
+}
+
+.mq-search-drop.has-items { display: block; }
+
+.mq-search-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 4px;
+  font-size: calc(10.5px * var(--mq-fs, 1.1));
+  color: #8a8798;
+}
+
+.mq-search-clear {
+  font-size: calc(10.5px * var(--mq-fs, 1.1));
+  color: var(--mq-wine);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mq-search-msg {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: calc(11.5px * var(--mq-fs, 1.1));
+  line-height: 2;
+  color: #78758a;
+}
+
+.mq-search-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  color: var(--mq-ink);
+  text-decoration: none;
+}
+
+.mq-search-item:hover,
+.mq-search-item.is-active {
+  background: var(--mq-sort-bg, #F2F0F7);
+}
+
+.mq-search-item img,
+.mq-search-noimg {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--mq-card-blue, #E9EBF7);
+}
+
+.mq-search-noimg {
+  display: grid;
+  place-items: center;
+  color: #a3a1b2;
+  font-size: 20px;
+}
+
+.mq-search-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mq-search-text strong {
+  font-size: calc(12px * var(--mq-fs, 1.1));
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mq-search-text small {
+  font-size: calc(10.5px * var(--mq-fs, 1.1));
+  color: var(--mq-price, #076C83);
+}
+
+.mq-search-text small del { color: #9a98a8; font-weight: 400; }
+.mq-search-text small b { font-weight: 800; }
+.mq-search-oos { color: var(--mq-wine) !important; }
+
+.mq-search-item > i {
+  flex-shrink: 0;
+  font-size: calc(18px * var(--mq-fs, 1.1));
+  color: #b3b1c0;
+}
+
+.mq-search-all,
+.mq-search-recent { gap: 10px; }
+
+.mq-search-all > i:first-child,
+.mq-search-recent > i:first-child {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: var(--mq-sort-bg, #F2F0F7);
+  border-radius: 50%;
+  color: var(--secondary);
+  font-size: calc(16px * var(--mq-fs, 1.1));
+}
+
+.mq-search-all { border-top: 1px solid var(--mq-line, #E6E3EB); border-radius: 0 0 12px 12px; margin-top: 4px; }
+
+.mq-search-hint {
+  margin: 10px 4px 0;
+  font-size: calc(10px * var(--mq-fs, 1.1));
+  color: #9a98a8;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .mq-search-submit { display: none; }
+  .mq-search-hint { display: none; }
+}
+
+body.mq-search-open { overflow: hidden; }
+
+/* ---------------------------------------------------------------
+   ۴) منوی دسته‌بندی (دکمه‌ی قابل‌دسترسی با صفحه‌کلید)
+--------------------------------------------------------------- */
+button.site-nav-categories-trigger {
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.site-nav-categories.is-open .site-megamenu,
+.site-nav-categories:focus-within .site-megamenu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(50%) translateY(0);
+}
+
+/* حلقه‌ی فوکوس واضح فقط برای کاربر صفحه‌کلید (با ماوس دیده نمی‌شود) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+.mq-search-input:focus-visible { outline: none; }
+
+/* لینک «پرش به محتوا» */
+.mq-skip {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 2000;
+  padding: 10px 18px;
+  background: var(--primary);
+  border-radius: 999px;
+  color: #fff;
+  font-size: calc(12px * var(--mq-fs, 1.1));
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-220%);
+  transition: transform 0.15s ease;
+}
+
+.mq-skip:focus { transform: translateY(0); }
+
+main:focus { outline: none; }
+
+/* راهنمای میانبرها */
+.mq-keys {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(36, 28, 88, 0.55);
+}
+
+.mq-keys-card {
+  width: min(460px, 100%);
+  overflow: hidden;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(36, 28, 88, 0.3);
+}
+
+.mq-keys-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--primary);
+  border-bottom: 3px solid var(--white);
+  color: #fff;
+  font-size: calc(13px * var(--mq-fs, 1.1));
+}
+
+.mq-keys-close {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.mq-keys-list {
+  margin: 0;
+  padding: 8px 20px 16px;
+  list-style: none;
+}
+
+.mq-keys-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--mq-line, #E6E3EB);
+  font-size: calc(11.5px * var(--mq-fs, 1.1));
+}
+
+.mq-keys-list li:last-child { border-bottom: 0; }
+.mq-keys-list em { font-style: normal; color: #78758a; text-align: left; }
+
+.mq-keys-list kbd {
+  display: inline-block;
+  min-width: 26px;
+  padding: 2px 8px;
+  background: var(--mq-sort-bg, #F2F0F7);
+  border: 1px solid #dfdce7;
+  border-bottom-width: 2px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9em;
+  text-align: center;
+  color: var(--primary);
+}
+
+/* ---------------------------------------------------------------
+   ۵) سبد خرید کشویی: قیمت دیگر خط‌خورده نیست.
+   قاعده‌ی قدیمی header-v2.css اولین span داخل .price را (که قیمت اصلی همین ردیف بود) خط می‌زد.
+   حالا فقط کلاس .mq-price-old (قیمت قبل از تخفیف) خط‌خورده می‌شود.
+--------------------------------------------------------------- */
+.header-cart-canvas .inner-layout .product-part .product-item .bottom .price span:nth-child(1) {
+  text-decoration: none;
+  font-weight: 700;
+  color: var(--mq-price);
+}
+
+.header-cart-canvas .inner-layout .product-part .product-item .bottom .price span.mq-price-old {
+  font-weight: 400;
+  font-size: 0.9em;
+  color: var(--grey100);
+  text-decoration: line-through;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mq-skip { transition: none; }
+}
+
+/* ---------------------------------------------------------------
+   ۶) هدر موبایل (اصلاح فاصله‌ی آیکن‌ها و چیدمان)
+   چیدمان: [منو] [لوگو (کش‌آمدنی)] [جستجو] [علاقه‌مندی] [سبد] [حساب]
+   روی گوشی‌های کوچک (≤۴۳۰px) فقط لوگوی گرد می‌ماند تا آیکن‌ها فشرده نشوند.
+--------------------------------------------------------------- */
+@media (max-width: 991px) {
+  .mobile-site-header {
+    gap: 8px;
+    min-height: 60px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+  }
+
+  /* دکمه‌ی منو: مربع گرد با حاشیه‌ی نازک، تا هم‌خانواده‌ی بقیه‌ی کنترل‌ها باشد */
+  .mobile-site-header > #mobile-nav-open {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    background: var(--mq-surface, #fff);
+    border: 1px solid var(--mq-line, #E6E3EB);
+    border-radius: 12px;
+  }
+
+  /* لوگو همه‌ی جای باقی‌مانده را می‌گیرد و در صورت کمبود جا، متن با «…» کوتاه می‌شود */
+  .mobile-site-header-logo {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .mobile-site-header-logo .site-header-logo-box {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    padding: 3px;
+    border-radius: 11px;
+  }
+
+  .mobile-site-header-logo .site-header-brand-slogan { display: none; }
+
+  .mobile-site-header-logo .site-header-brand-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: calc(17px * var(--mq-fs, 1));
+  }
+
+  .mobile-site-header-actions {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .mobile-site-header-actions .site-header-icon-btn {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+  }
+
+  .mobile-site-header-actions .site-header-icon-btn i {
+    font-size: 20px;
+  }
+
+  .mobile-site-header-actions .site-header-badge {
+    top: -3px;
+    left: -3px;
+  }
+}
+
+@media (max-width: 430px) {
+  .mobile-site-header-logo .site-header-brand { display: none; }
+}
+
+/* ---------------------------------------------------------------
+   ۷) کادر گالری صفحه‌ی محصول: نسبتش با عکس عوض می‌شود (inline aspect-ratio)
+   گنبد بالای کادر ملایم‌تر شد تا گوشه‌های بالای عکس کمتر پنهان شود.
+   برای کادر کاملاً مستطیلی (بدون هیچ گنبدی) این خط را بنویس:  --pd-stage-radius: 24px;
+--------------------------------------------------------------- */
+.pd-stage {
+  border-radius: var(--pd-stage-radius, 50% 50% 24px 24px / 22% 22% 24px 24px);
+}
+
+.pd-stage-img {
+  object-fit: cover;
+  object-position: center;
+}
+
+/* ---------------------------------------------------------------
+   ۸) صفحه‌ی محصول: چیدمان مینیمال ستون اطلاعات (کنار کادر عکس)
+   عکس هنگام اسکرول ثابت می‌ماند و ستون اطلاعات مرتب و کم‌قاب است:
+   عنوان ← قیمت و خرید ← توضیح ← مشخصات ← اطمینان
+--------------------------------------------------------------- */
+.pd-top {
+  grid-template-columns: minmax(0, 600px) minmax(0, 520px);
+  justify-content: center;
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+  padding-bottom: 48px;
+}
+
+.pd-gallery {
+  position: sticky;
+  top: 104px;
+}
+
+.pd-info {
+  display: flex;
+  flex-direction: column;
+  max-width: 520px;
+}
+
+.pd-title {
+  margin: 14px 0 8px;
+  font-size: calc(26px * var(--mq-fs, 1.1));
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+/* خط اطلاعات کوتاه زیر عنوان: امتیاز، دست‌ساز بودن، کد کالا */
+.pd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--mq-line);
+  font-size: calc(11px * var(--mq-fs, 1.1));
+  color: #9a98a8;
+}
+
+.pd-meta .pd-rating {
+  margin: 0;
+}
+
+/* کادر قیمت و خرید: بدون قاب و پس‌زمینه، فقط یک خط جداکننده */
+.pd-buy {
+  padding: 22px 0 24px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--mq-line);
+  border-radius: 0;
+}
+
+.pd-price strong {
+  font-size: calc(24px * var(--mq-fs, 1.1));
+}
+
+.pd-buy-row {
+  margin-top: 18px;
+}
+
+.pd-cart-btn {
+  height: 48px;
+}
+
+.pd-wa-btn {
+  height: 44px;
+}
+
+.pd-desc {
+  margin: 22px 0 0;
+  font-size: calc(12.5px * var(--mq-fs, 1.1));
+  line-height: 2.1;
+}
+
+/* مشخصات: دو ستون ساده با خط نازک، بدون قاب */
+.pd-specs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  margin: 20px 0 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.pd-spec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  background: none;
+  border-bottom: 1px solid var(--mq-line);
+}
+
+.pd-spec-value {
+  margin: 0;
+  text-align: left;
+}
+
+/* ردیف‌های اطمینان (جایگزین سه کادر رنگی قبلی) */
+.pd-trust {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd-trust li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.pd-trust-ic {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d9bf8c;
+  border-radius: 50%;
+  color: #a98640;
+  font-size: calc(15px * var(--mq-fs, 1.1));
+}
+
+.pd-trust-ic i {
+  font-size: calc(17px * var(--mq-fs, 1.1));
+}
+
+.pd-trust b {
+  display: block;
+  font-size: calc(11.5px * var(--mq-fs, 1.1));
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.pd-trust p {
+  margin: 2px 0 0;
+  font-size: calc(10.5px * var(--mq-fs, 1.1));
+  line-height: 1.9;
+  color: #78758a;
+}
+
+@media (max-width: 960px) {
+  .pd-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .pd-gallery {
+    position: static;
+  }
+
+  .pd-info {
+    max-width: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .pd-specs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pd-title {
+    font-size: calc(22px * var(--mq-fs, 1));
+  }
+}
+
+/* ---------------------------------------------------------------
+   ۹) صفحه‌ی اصلی: کادر عکس‌ها با نسبت واقعی عکس (inline aspect-ratio) و گنبد ملایم‌تر
+--------------------------------------------------------------- */
+.hm-featured-art,
+.hm-story-art,
+.hm-stack-card {
+  border-radius: 50% 50% 24px 24px / 22% 22% 24px 24px;
+}
+
+.hm-featured-art img,
+.hm-story-art img,
+.hm-stack-card img {
+  object-fit: cover;
+  object-position: center;
+}
+
+/* ---------------------------------------------------------------
+   ۱۰) صفحه‌ی محصول: توضیحات بالای کادر قیمت
+   ترتیب: عنوان ← امتیاز/کد ← توضیح کوتاه ← قیمت و خرید ← مشخصات ← اطمینان
+--------------------------------------------------------------- */
+.pd-meta {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.pd-desc {
+  margin: 16px 0 0;
+}
+
+.pd-buy {
+  margin-top: 24px;
+  border-top: 1px solid var(--mq-line);
+}
+
+/* ---------------------------------------------------------------
+   ۱۱) پوسترهای قابل مدیریت از پنل ادمین (گنبد صفحه‌ی ورود و صفحه‌های خطا)
+--------------------------------------------------------------- */
+.er-dome.has-poster,
+.au-dome.has-poster {
+  position: relative;
+}
+
+.er-dome.has-poster img,
+.au-dome.has-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------------------------------------------------------------
+   ۱۲) تخفیف: قیمت قدیمی خط‌خورده، برچسب درصد و یادداشت پایان تخفیف
+   (فقط قیمت قبل از تخفیف خط می‌خورد؛ قیمت اصلیِ بدون تخفیف هیچ‌جا خط‌خورده نیست)
+--------------------------------------------------------------- */
+.shop-card-old,
+.hm-card-old,
+.pd-price-old {
+  font-weight: 400;
+  color: #9a98a8;
+  text-decoration: line-through;
+  white-space: nowrap;
+}
+
+/* کارت فروشگاه: قیمت قدیمی روی خط جدا، بالای قیمت نهایی */
+.shop-product-card-price.has-sale .shop-card-old {
+  flex-basis: 100%;
+  font-size: calc(10px * var(--mq-fs, 1.1));
+  line-height: 1.5;
+}
+
+/* کارت صفحه‌ی اصلی: قیمت قدیمی بالای قیمت نهایی */
+.hm-card-price {
+  flex-wrap: wrap;
+}
+
+.hm-card-old {
+  order: -1;
+  flex-basis: 100%;
+  font-size: calc(10px * var(--mq-fs, 1.1));
+  line-height: 1.5;
+}
+
+.shop-product-card-badge.is-sale,
+.hm-card-badge.is-sale {
+  background: #a74f56;
+}
+
+.pd-price-old {
+  font-size: calc(13px * var(--mq-fs, 1.1));
+}
+
+.pd-price-badge {
+  padding: 2px 10px;
+  background: #f6ece9;
+  border-radius: 999px;
+  font-size: calc(10.5px * var(--mq-fs, 1.1));
+  font-weight: 700;
+  color: #a74f56;
+}
+
+.pd-sale-note {
+  margin: 8px 0 0;
+  font-size: calc(10.5px * var(--mq-fs, 1.1));
+  color: #a74f56;
+}
+
+/* شمارش معکوس پیشنهاد ویژه: چهار کادر کنار هم و بدون به‌هم‌ریختگی روی گوشی‌های باریک */
+.hm-offer .time-left-layout {
+  flex-wrap: wrap;
+}
+
+.hm-offer .time-left-layout[hidden] {
+  display: none;
+}

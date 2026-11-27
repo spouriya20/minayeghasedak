@@ -1,0 +1,206 @@
+/* Success Payment Layout */
+.success-payment-layout {
+  margin: 80px auto;
+  max-width: 800px;
+  padding: 30px;
+  border-radius: 16px;
+  border: 1px solid var(--grey220);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  background-color: var(--secondary);
+}
+
+@media (max-width: 992px) {
+  .success-payment-layout {
+    margin: 50px auto;
+  }
+}
+
+/* Payment Status Icon */
+.success-payment-layout > i:nth-child(1) {
+  font-size: 40px;
+  border-radius: 50%;
+  padding: 15px;
+  color: var(--white);
+  border: 2px solid var(--white);
+  background-color: #00bc7d;
+  box-shadow: 0 0 10px #00bc7d;
+}
+
+@media (max-width: 650px) {
+  .success-payment-layout > i:nth-child(1) {
+    font-size: 30px;
+    padding: 10px;
+  }
+}
+
+/* Payment Title */
+.success-payment-layout .payment-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.success-payment-layout .payment-title p:nth-child(2) {
+  font-size: 12px;
+  margin-top: -5px;
+  font-weight: bold;
+  color: var(--grey100);
+  font-family: Cambria, Cochin, Georgia, Times, "Times New Roman", serif;
+  text-align: center;
+  color: #00bc7d;
+}
+
+/* Payment Details */
+.success-payment-layout .detail-layout {
+  display: grid;
+  grid-template-columns: repeat(3, 31%);
+  justify-content: space-between;
+  width: 100%;
+}
+
+.success-payment-layout .detail-layout .detail-item {
+  border: 1px solid var(--grey220);
+  background-color: var(--white);
+  padding: 20px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.success-payment-layout .detail-layout .detail-item p:nth-child(1) {
+  font-weight: bold;
+  font-size: 14px;
+  color: var(--grey100);
+}
+
+.success-payment-layout .detail-layout .detail-item p:nth-child(2) {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+@media (max-width: 650px) {
+  .success-payment-layout .detail-layout {
+    grid-template-columns: repeat(1, 100%);
+    row-gap: 20px;
+  }
+}
+
+/* Send Product */
+.success-payment-layout .send-layout {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 68% 30%;
+  gap: 2%;
+  background-color: var(--secondary);
+  padding: 20px;
+  border-radius: 8px;
+  align-items: center;
+  background-color: var(--white);
+  border: 1px solid var(--grey220);
+}
+
+.success-payment-layout .send-layout .right-part {
+  display: grid;
+  grid-template-columns: 60px auto;
+  align-items: center;
+}
+
+.success-payment-layout .send-layout .right-part i {
+  font-size: 50px;
+  color: var(--primary);
+  display: grid;
+  border-radius: 8px;
+}
+
+.success-payment-layout .send-layout .right-part p:nth-child(1) {
+  font-weight: bold;
+}
+
+.success-payment-layout .send-layout .right-part p:nth-child(2) {
+  font-size: 14px;
+}
+
+.success-payment-layout .send-layout .left-part {
+  font-size: 14px;
+  font-weight: bold;
+  justify-self: end;
+  transition: all 0.5s ease;
+  cursor: pointer;
+}
+
+.success-payment-layout .send-layout .left-part:hover {
+  color: var(--primary);
+}
+
+@media (max-width: 650px) {
+  .success-payment-layout .send-layout {
+    grid-template-columns: repeat(1, 100%);
+    gap: 10px;
+  }
+
+  .success-payment-layout .send-layout .right-part {
+    display: grid;
+    grid-template-columns: repeat(1, 100%);
+    align-items: center;
+  }
+
+  .success-payment-layout .send-layout .right-part i {
+    display: none;
+  }
+
+  .success-payment-layout .send-layout .right-part p:nth-child(1) {
+    text-align: center;
+  }
+
+  .success-payment-layout .send-layout .right-part p:nth-child(2) {
+    font-size: 12px;
+    text-align: justify;
+    text-align-last: center;
+  }
+
+  .success-payment-layout .send-layout .left-part {
+    justify-self: center;
+  }
+}
+
+/* Payment Btns */
+.success-payment-layout .payment-btns {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+}
+
+.success-payment-layout .payment-btns button {
+  padding: 4px 15px;
+  border-radius: 50px;
+  transition: all 0.5s ease;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.success-payment-layout .payment-btns a:nth-child(1) button{
+  background-color: var(--primary);
+  color: var(--white);
+  border: 1px solid var(--grey220);
+}
+
+.success-payment-layout .payment-btns a:nth-child(1) button:hover {
+  background-color: var(--white);
+  color: var(--primary);
+}
+
+.success-payment-layout .payment-btns a:nth-child(2) button{
+  background-color: var(--white);
+  border: 1px solid var(--grey220);
+  color: var(--primary);
+}
+
+.success-payment-layout .payment-btns a:nth-child(2) button:hover{
+  background-color: var(--primary);
+  color: var(--white);
+}

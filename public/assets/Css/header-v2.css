@@ -1,0 +1,872 @@
+/* ===================================================================
+   مینای قاصدک - هدر (نسخه سنتی/گرم)
+   از متغیرهای سراسری main.css استفاده می‌کنه:
+   --primary (سرمه‌ای) --secondary (فیروزه‌ای) --white (طلایی) --black (سفید گرم)
+   --mq-header-bg (پس‌زمینه‌ی هدر) --mq-header-border (خط زیر هدر)
+   (اگه این دو متغیر هنوز تو main.css تعریف نشدن، مقدار fallback همین‌جا کار می‌کنه)
+=================================================================== */
+ 
+.site-header,
+.site-header * {
+  box-sizing: border-box;
+}
+ 
+/* ---------------------------------------------------------------
+   هدر دسکتاپ
+--------------------------------------------------------------- */
+ 
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  /* رنگ‌ها دقیقاً از روی تصویر فیگما برداشته شده:
+     پس‌زمینه #FFFCF7 (کمی روشن‌تر و گرم‌تر از پس‌زمینه‌ی صفحه)،
+     خط زیرین #E9DFCF، و یه سایه‌ی خیلی ملایم زیر هدر */
+  background: var(--mq-header-bg, #FFFCF7);
+  border-bottom: 1px solid var(--mq-header-border, #E9DFCF);
+  box-shadow: 0 2px 14px rgba(40, 39, 67, 0.06);
+  transition: box-shadow 0.25s ease, padding 0.25s ease;
+}
+ 
+.site-header.is-scrolled {
+  box-shadow: 0 2px 16px rgba(46, 32, 21, 0.1);
+}
+ 
+.site-header-row {
+  max-width: var(--mq-container-max, 1600px);
+  margin: 0 auto;
+  padding: 16px var(--mq-gutter, 24px);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+  transition: padding 0.25s ease;
+}
+ 
+.site-header.is-scrolled .site-header-row {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+ 
+/* ---------------------------------------------------------------
+   لوگو — کادر گرد حاوی لوگو + اسم برند + شعار (طبق طرح فیگما)
+   این کلاس‌ها هم تو هدر دسکتاپ و هم تو هدر موبایل استفاده می‌شن؛
+   اندازه‌ی موبایل پایین‌تر override شده.
+--------------------------------------------------------------- */
+ 
+.site-header-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+ 
+.site-header-logo-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  padding: 4px;
+  background: var(--mq-surface, #fff);
+  border: 1px solid #e8dccb;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(36, 28, 88, 0.06);
+  transition: width 0.25s ease, height 0.25s ease, padding 0.25s ease;
+}
+ 
+.site-header-logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+ 
+.site-header.is-scrolled .site-header-logo-box {
+  width: 52px;
+  height: 52px;
+  padding: 3px;
+  border-radius: 12px;
+}
+ 
+.site-header-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+ 
+.site-header-brand-name {
+  font-size: calc(23px * var(--mq-fs, 1.3));
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 1.3;
+  color: var(--primary);
+  white-space: nowrap;
+  transition: font-size 0.25s ease;
+}
+ 
+.site-header-brand-slogan {
+  font-size: calc(10px * var(--mq-fs, 1.3));
+  line-height: 1.5;
+  color: #8b6b51;
+  white-space: nowrap;
+}
+ 
+.site-header.is-scrolled .site-header-brand-name {
+  font-size: calc(20px * var(--mq-fs, 1.3));
+}
+ 
+/* ناوبری مرکزی */
+.site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+ 
+/* عرض‌های متوسط دسکتاپ: فاصله‌ی منو کمتر تا لوگو + منو + آیکون‌ها توی یه ردیف جا بشن */
+@media (max-width: 1280px) {
+  .site-nav {
+    gap: 24px;
+  }
+}
+ 
+/* فونت‌ها بزرگ‌تر شدن؛ توی عرض‌های کم دسکتاپ، شعار مخفی و فاصله‌ها کمتر می‌شه تا
+   لوگو + منو + آیکون‌ها توی یه ردیف جا بشن */
+@media (max-width: 1100px) {
+  .site-header-row {
+    gap: 14px;
+  }
+ 
+  .site-nav {
+    gap: 14px;
+  }
+ 
+  .site-header-brand-slogan {
+    display: none;
+  }
+ 
+  .site-header-brand-name {
+    font-size: calc(20px * var(--mq-fs, 1.3));
+  }
+}
+ 
+.site-nav-link {
+  position: relative;
+  color: #57536d;
+  font-size: calc(12px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  text-decoration: none;
+  padding: 6px 2px;
+  white-space: nowrap;
+}
+ 
+.site-nav-link::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--secondary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.2s ease;
+}
+ 
+.site-nav-link:hover::after,
+.site-nav-link.is-active::after {
+  transform: scaleX(1);
+}
+ 
+.site-nav-link.is-active {
+  color: var(--secondary);
+}
+ 
+.site-nav-categories {
+  position: relative;
+}
+ 
+.site-nav-categories-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #57536d;
+  font-size: calc(12px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 2px;
+}
+ 
+.site-nav-categories-trigger i {
+  font-size: calc(16px * var(--mq-fs, 1.3));
+  color: var(--secondary);
+}
+ 
+/* مگامنو - شبکه‌ی چندستونه */
+.site-megamenu {
+  position: absolute;
+  top: calc(100% + 22px);
+  right: 50%;
+  transform: translateX(50%) translateY(8px);
+  width: min(920px, 90vw);
+  background: #fff;
+  border: 1px solid var(--mq-line);
+  box-shadow: 0 24px 48px rgba(46, 32, 21, 0.14);
+  border-radius: 4px;
+  padding: 36px 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 32px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+ 
+.site-nav-categories:hover .site-megamenu,
+.site-megamenu:hover {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(50%) translateY(0);
+}
+ 
+.site-megamenu-col-title {
+  display: block;
+  color: var(--primary);
+  font-size: calc(14px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  margin-bottom: 14px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--mq-line);
+  padding-bottom: 10px;
+}
+ 
+.site-megamenu-col-title:hover {
+  color: var(--secondary);
+}
+ 
+.site-megamenu-item {
+  display: block;
+  color: var(--mq-ink);
+  opacity: 0.75;
+  font-size: calc(13.5px * var(--mq-fs, 1.3));
+  text-decoration: none;
+  padding: 6px 0;
+}
+ 
+.site-megamenu-item:hover {
+  opacity: 1;
+  color: var(--secondary);
+}
+ 
+/* آیکون‌های سمت دیگر */
+.site-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+ 
+.site-header-icon-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--mq-ink);
+  text-decoration: none;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+ 
+.site-header-icon-btn:hover {
+  background: rgba(8, 125, 153, 0.1);
+  color: var(--secondary);
+}
+ 
+.site-header-icon-btn i {
+  font-size: calc(20px * var(--mq-fs, 1.3));
+}
+ 
+/* دکمه‌ی سبد خرید هدر — فقط همین یکی، هم‌شکل با دکمه‌ی سبد خرید کارت
+   محصول (دایره با حاشیه‌ی فیروزه‌ای، پر شدن موقع هاور)؛ بقیه‌ی
+   آیکون‌های هدر (جستجو/علاقه‌مندی/حساب) دست‌نخورده می‌مونن. */
+.site-header-cart-btn {
+  border: 1.5px solid var(--secondary);
+  background: var(--mq-surface);
+  color: var(--secondary);
+}
+ 
+.site-header-cart-btn:hover {
+  background: var(--secondary);
+  color: #fff;
+}
+ 
+.site-header-badge {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--mq-wine);
+  color: #fff;
+  font-size: calc(10px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+ 
+/* جستجو */
+.site-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+ 
+.site-search-input {
+  width: 0;
+  opacity: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: calc(14px * var(--mq-fs, 1.3));
+  color: var(--mq-ink);
+  padding: 0;
+  transition: width 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
+}
+ 
+.site-search.is-open .site-search-input {
+  width: 220px;
+  opacity: 1;
+  padding: 0 8px;
+}
+ 
+.site-search-drop {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 0;
+  width: 320px;
+  background: #fff;
+  border: 1px solid var(--mq-line);
+  border-radius: 4px;
+  box-shadow: 0 24px 48px rgba(46, 32, 21, 0.16);
+  padding: 8px;
+  display: none;
+  max-height: 400px;
+  overflow-y: auto;
+  z-index: 10;
+}
+ 
+.site-search-drop.active {
+  display: block;
+}
+ 
+.site-search-drop a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 4px;
+  color: var(--mq-ink);
+  text-decoration: none;
+  font-size: calc(13.5px * var(--mq-fs, 1.3));
+}
+ 
+.site-search-drop a:hover {
+  background: var(--black);
+}
+ 
+.site-search-drop a img {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+ 
+.site-search-drop .empty-msg {
+  padding: 14px 10px;
+  color: var(--mq-ink);
+  opacity: 0.6;
+  font-size: calc(13px * var(--mq-fs, 1.3));
+  text-align: center;
+}
+ 
+/* حساب کاربری */
+.site-account {
+  position: relative;
+}
+ 
+.site-account-drop {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 0;
+  width: 240px;
+  background: #fff;
+  border: 1px solid var(--mq-line);
+  border-radius: 4px;
+  box-shadow: 0 24px 48px rgba(46, 32, 21, 0.16);
+  padding: 8px;
+  display: none;
+  z-index: 10;
+}
+ 
+.site-account-drop.active {
+  display: block;
+}
+ 
+.site-account-drop a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  color: var(--mq-ink);
+  text-decoration: none;
+  font-size: calc(13.5px * var(--mq-fs, 1.3));
+  border-radius: 4px;
+}
+ 
+.site-account-drop a:hover {
+  background: var(--black);
+  color: var(--secondary);
+}
+ 
+.site-account-drop hr {
+  border: none;
+  border-top: 1px solid var(--mq-line);
+  margin: 6px 4px;
+}
+ 
+@media (max-width: 991px) {
+  .site-header-row,
+  .site-nav {
+    display: none;
+  }
+}
+ 
+/* ---------------------------------------------------------------
+   هدر موبایل
+--------------------------------------------------------------- */
+ 
+.mobile-site-header {
+  display: none;
+}
+ 
+@media (max-width: 991px) {
+  .mobile-site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px var(--mq-gutter, 16px);
+    /* هم‌رنگ با هدر دسکتاپ */
+    background: var(--mq-header-bg, #FFFCF7);
+    border-bottom: 1px solid var(--mq-header-border, #E9DFCF);
+    box-shadow: 0 2px 14px rgba(40, 39, 67, 0.06);
+    position: sticky;
+    top: 0;
+    z-index: 500;
+  }
+ 
+  .mobile-site-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+ 
+/* لوگوی موبایل: همون کادر + اسم + شعار، فقط کوچک‌تر. min-width:0 باعث
+   می‌شه اگه جا کم بود، متن از عرض صفحه بیرون نزنه */
+.mobile-site-header-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+ 
+.mobile-site-header-logo .site-header-logo-box {
+  width: 48px;
+  height: 48px;
+  padding: 3px;
+  border-radius: 10px;
+}
+ 
+.mobile-site-header-logo .site-header-brand {
+  gap: 2px;
+}
+ 
+.mobile-site-header-logo .site-header-brand-name {
+  font-size: calc(19px * var(--mq-fs, 1.3));
+}
+ 
+.mobile-site-header-logo .site-header-brand-slogan {
+  font-size: calc(8px * var(--mq-fs, 1.3));
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+ 
+/* گوشی‌های خیلی باریک: فقط لوگو + اسم برند */
+@media (max-width: 380px) {
+  .mobile-site-header-logo .site-header-brand-slogan {
+    display: none;
+  }
+}
+ 
+.mobile-nav-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: none;
+}
+ 
+.mobile-nav-drawer.is-open {
+  display: block;
+}
+ 
+.mobile-nav-drawer-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(36, 28, 88, 0.45);
+}
+ 
+.mobile-nav-drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(320px, 85vw);
+  background: var(--black);
+  overflow-y: auto;
+  padding: 24px 20px;
+}
+ 
+.mobile-nav-drawer-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(20px * var(--mq-fs, 1.3));
+  color: var(--mq-ink);
+  margin-bottom: 20px;
+}
+ 
+.mobile-nav-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--mq-line);
+  border-radius: 999px;
+  padding: 10px 16px;
+  margin-bottom: 24px;
+}
+ 
+.mobile-nav-search input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: calc(14px * var(--mq-fs, 1.3));
+}
+ 
+.mobile-nav-link {
+  display: block;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--mq-line);
+  color: var(--mq-ink);
+  text-decoration: none;
+  font-size: calc(15px * var(--mq-fs, 1.3));
+}
+ 
+.mobile-nav-accordion-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--mq-line);
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  color: var(--mq-ink);
+  font-size: calc(15px * var(--mq-fs, 1.3));
+  cursor: pointer;
+}
+ 
+.mobile-nav-accordion-btn i {
+  transition: transform 0.2s ease;
+  color: var(--secondary);
+}
+ 
+.mobile-nav-accordion-btn.is-open i {
+  transform: rotate(180deg);
+}
+ 
+.mobile-nav-accordion-panel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.25s ease;
+  padding-right: 12px;
+}
+ 
+.mobile-nav-accordion-panel.is-open {
+  max-height: 1000px;
+}
+ 
+.mobile-nav-accordion-panel a {
+  display: block;
+  padding: 10px 4px;
+  color: var(--mq-ink);
+  opacity: 0.75;
+  text-decoration: none;
+  font-size: calc(14px * var(--mq-fs, 1.3));
+}
+ 
+.mobile-nav-social {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+ 
+.mobile-nav-social a {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--mq-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mq-ink);
+  text-decoration: none;
+}
+ 
+/* ---------------------------------------------------------------
+   سبد خرید کشویی (Cart Canvas)
+--------------------------------------------------------------- */
+ 
+.header-cart-canvas {
+  width: 320px;
+  position: fixed;
+  top: 0;
+  right: auto;
+  left: 0;
+  height: 100vh;
+  background: var(--mq-surface);
+  border-left: 1px solid var(--mq-line);
+  box-shadow: 24px 0 48px rgba(36, 28, 88, 0.14);
+  z-index: 950;
+  transition: transform 0.35s ease, opacity 0.25s ease;
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+ 
+.header-cart-canvas.active {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+ 
+.header-cart-canvas .inner-layout {
+  position: relative;
+  padding: 24px 20px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+  gap: 16px;
+}
+ 
+.header-cart-canvas .inner-layout .header-cart-first-part {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: calc(14px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  color: var(--primary);
+  border-bottom: 2px solid var(--mq-line);
+  padding-bottom: 14px;
+}
+ 
+.header-cart-canvas .inner-layout .header-cart-first-part i {
+  font-size: calc(20px * var(--mq-fs, 1.3));
+  cursor: pointer;
+  color: var(--mq-ink);
+}
+ 
+.header-cart-canvas .inner-layout .product-part {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  overflow-y: auto;
+}
+ 
+.header-cart-canvas .inner-layout .product-part hr {
+  border: none;
+  border-top: 1px solid var(--mq-line);
+}
+ 
+.header-cart-canvas .inner-layout .product-part .product-item {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 12px;
+}
+ 
+.header-cart-canvas .inner-layout .product-part .product-item img {
+  width: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+ 
+.header-cart-canvas .inner-layout .product-part .product-item .title {
+  font-size: calc(13px * var(--mq-fs, 1.3));
+  color: var(--mq-ink);
+  line-height: 1.6;
+}
+ 
+.header-cart-canvas .inner-layout .product-part .product-item .product-detail {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+ 
+.header-cart-canvas .inner-layout .product-part .product-item .bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+ 
+.header-cart-canvas .inner-layout .product-part .product-item .bottom .price {
+  font-size: calc(12px * var(--mq-fs, 1.3));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+ 
+.header-cart-canvas
+  .inner-layout
+  .product-part
+  .product-item
+  .bottom
+  .price
+  span:nth-child(1) {
+  text-decoration: line-through;
+  color: var(--grey100);
+}
+ 
+.header-cart-canvas
+  .inner-layout
+  .product-part
+  .product-item
+  .bottom
+  .price
+  span:nth-child(2) {
+  font-weight: 700;
+  color: var(--mq-price);
+}
+ 
+.header-cart-canvas .inner-layout .product-part .product-item .bottom .count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--secondary);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: calc(13px * var(--mq-fs, 1.3));
+  color: var(--mq-ink);
+}
+ 
+.header-cart-canvas .inner-layout .product-part .product-item .bottom .count i {
+  cursor: pointer;
+  color: var(--secondary);
+  transition: color 0.15s ease;
+}
+ 
+.header-cart-canvas
+  .inner-layout
+  .product-part
+  .product-item
+  .bottom
+  .count
+  i:hover {
+  color: var(--primary);
+}
+ 
+.header-cart-canvas .inner-layout .cart-payment {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 2px solid var(--mq-line);
+  padding-top: 14px;
+}
+ 
+.header-cart-canvas .inner-layout .cart-payment p:nth-child(1) {
+  text-align: center;
+  font-size: calc(14px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  color: var(--primary);
+}
+ 
+.header-cart-canvas .inner-layout .cart-payment .button-layout {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  font-size: calc(14px * var(--mq-fs, 1.3));
+}
+ 
+.header-cart-canvas .inner-layout .cart-payment .button-layout button {
+  background: #fff;
+  border: 1.5px solid var(--secondary);
+  border-radius: 999px;
+  padding: 10px;
+  color: var(--secondary);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  width: 100%;
+  font-size: calc(13px * var(--mq-fs, 1.3));
+}
+ 
+.header-cart-canvas .inner-layout .cart-payment .button-layout button:hover {
+  background: var(--secondary);
+  color: #fff;
+}
+ 
+/* Header Cart Overlay */
+.header-cart-overlay {
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(36, 28, 88, 0.45);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 940;
+  display: none;
+}
+ 
+.header-cart-overlay.active {
+  display: block;
+}
+ 

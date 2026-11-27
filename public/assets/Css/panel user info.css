@@ -1,0 +1,80 @@
+/* User Info Layout */
+.panel-user-info-layout {
+  padding: 20px;
+  background-color: var(--secondary);
+  border: 1px solid var(--grey220);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Title */
+.panel-user-info-layout .title {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+/* Inner Layout */
+.panel-user-info-layout .inner-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  font-size: 14px;
+}
+
+.input-container {
+  background-color: var(--white);
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--grey220);
+}
+
+.panel-user-info-layout .inner-layout .input-style {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.panel-user-info-layout .inner-layout .input-container input {
+  background-color: var(--secondary);
+  border: 1px solid var(--grey220);
+  font-size: 14px;
+  padding: 5px 10px;
+  border-radius: 2px;
+  outline: none;
+}
+
+.panel-user-info-layout .inner-layout button {
+  background-color: var(--primary);
+  border: 1px solid var(--grey220);
+  color: var(--white);
+  margin: auto;
+  border-radius: 50px;
+  padding: 7px 15px;
+  transition: all 0.5s ease;
+  cursor: pointer;
+}
+
+.panel-user-info-layout .inner-layout button:hover {
+  background-color: var(--white);
+  color: var(--primary);
+}
+
+.panel-user-info-layout .inner-layout .input-container #number {
+  direction: ltr;
+}
+
+.avatar-preview {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.avatar-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

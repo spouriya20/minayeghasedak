@@ -1,0 +1,66 @@
+/* Order Tracking Layout */
+.order-tracking-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--grey220);
+  background-color: #FCF8F5;
+}
+
+/* Title */
+.order-tracking-layout .title {
+  font-weight: bold;
+  color: var(--primary);
+}
+
+/* Text */
+.order-tracking-layout .text {
+  font-size: 14px;
+}
+
+/* Tracking Form */
+.tracking-form {
+  background-color: var(--white);
+  padding: 20px;
+  border: 1px solid var(--grey220);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tracking-form .input-style {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 14px;
+  max-width: 600px;
+  width: 100%;
+  margin: auto;
+}
+
+.tracking-form .input-style input {
+  background-color: var(--secondary);
+  outline: none;
+  border-radius: 2px;
+  padding: 5px 10px;
+  border: 1px solid var(--grey220);
+}
+
+.tracking-form button {
+  background-color: var(--primary);
+  border: 1px solid var(--grey220);
+  border-radius: 50px;
+  margin: auto;
+  color: var(--white);
+  transition: all 0.5s ease;
+  cursor: pointer;
+  padding: 6px 15px;
+}
+
+.tracking-form button:hover {
+  background-color: var(--secondary);
+  color: var(--primary);
+}
