@@ -18,7 +18,18 @@ class ProductController extends Controller
     // این متد فقط صفحه‌ی HTML رو نشون می‌ده (خالی، بدون داده)
     public function index()
     {
-        return view('admin.apps.app-ecommerce-product-list');
+        // آمار واقعی بالای لیست (از خود دیتابیس)؛ هر کارت با کلیک جدول را فیلتر می‌کند
+        $lowStockLimit = 3; // موجودی ۱ تا این عدد = «کم‌موجود»
+        $products = Product::all();
+
+        $stats = [
+            'total'      => $products->count(),
+            'on_sale'    => $products->filter(fn ($p) => $p->is_on_sale)->count(),
+            'low_stock'  => $products->filter(fn ($p) => $p->in_stock && (int) $p->quantity >= 1 && (int) $p->quantity <= $lowStockLimit)->count(),
+            'out_of_stock' => $products->filter(fn ($p) => ! $p->in_stock)->count(),
+        ];
+
+        return view('admin.apps.app-ecommerce-product-list', compact('stats', 'lowStockLimit'));
     }
  
     // این متد داده‌ی واقعی محصولات رو به فرمت JSON برمی‌گردونه

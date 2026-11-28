@@ -19,7 +19,8 @@ return [
 
     'hasCustomizer' => true,
     'showDropdownOnHover' => true,
-    'displayCustomizer' => true,
+    // پنل «Theme Customizer» قالب (انگلیسی و بی‌استفاده) پنهان است؛ تغییر روشن/تیره از منوی بالای صفحه کار می‌کند
+    'displayCustomizer' => false,
     'contentLayout' => 'compact',
     'headerType' => 'fixed',
     'navbarType' => 'fixed',

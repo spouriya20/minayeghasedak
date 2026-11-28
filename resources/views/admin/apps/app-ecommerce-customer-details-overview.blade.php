@@ -52,7 +52,7 @@
           </div>
           <div class="d-flex align-items-center gap-2">
             <div class="avatar me-1">
-              <div class="avatar-initial rounded bg-label-primary"><i class='mdi mdi-currency-usd mdi-20px'></i></div>
+              <div class="avatar-initial rounded bg-label-primary"><i class='mdi mdi-cash mdi-20px'></i></div>
             </div>
             <div>
               <h5 class="mb-0">{{ number_format($totalSpent) }}</h5>
@@ -62,7 +62,7 @@
         </div>
  
         <div class="info-container">
-          <h5 class="border-bottom text-uppercase pb-3">اطلاعات</h5>
+          <h5 class="border-bottom pb-3">اطلاعات</h5>
           <ul class="list-unstyled mb-0">
             <li class="mb-2">
               <span class="h6 me-1">موبایل:</span>
@@ -105,13 +105,6 @@
  
   <!-- محتوای اصلی -->
   <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1">
-    <!-- تب‌ها -->
-    <ul class="nav nav-pills flex-column flex-md-row mb-3">
-      <li class="nav-item"><a class="nav-link active" href="javascript:void(0);"><i class="mdi mdi-account-outline mdi-20px me-1"></i>نمای کلی</a></li>
-      <li class="nav-item"><a class="nav-link" href="{{ route('admin.ecommerce.customer.details.billing') }}"><i class="mdi mdi-bookmark-outline mdi-20px me-1"></i>آدرس و صورتحساب</a></li>
-      <li class="nav-item"><a class="nav-link" href="{{ route('admin.ecommerce.customer.details.notifications') }}"><i class="mdi mdi-bell-outline mdi-20px me-1"></i>اعلان‌ها</a></li>
-    </ul>
-    <!--/ تب‌ها -->
  
     <!-- کارت‌های خلاصه -->
     <div class="row text-nowrap">

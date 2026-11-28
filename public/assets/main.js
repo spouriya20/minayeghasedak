@@ -1,614 +1,572 @@
-// AOS Initialization animation on scroll
-$(document).ready(function () {
-  // Manage Animation
-  let isAnimating = false;
-  let faqAnimating = false;
- 
-  // Responsive Menu
-  // Open menu
-  $("#openMenu").on("click", function () {
-    $("#overlay").removeClass("hidden");
- 
-    // Activate transition with a slight delay
-    setTimeout(() => {
-      $("#overlay").removeClass("opacity-0").addClass("opacity-100");
-      $("#sidebar").removeClass("translate-x-full").addClass("translate-x-0");
-    }, 10);
- 
-    // Generic function to close menu
-    function closeMenu() {
-      $("#sidebar").removeClass("translate-x-0").addClass("translate-x-full");
-      $("#overlay").removeClass("opacity-100").addClass("opacity-0");
- 
-      // Hide after animation ends
-      setTimeout(() => {
-        $("#overlay").addClass("hidden");
-      }, 500);
-    }
- 
-    // Close menu by button click or clicking the overlay
-    $("#closeMenu, #closeMenuBottom, #overlay").on("click", function (e) {
-      if (
-        e.target.id === "overlay" ||
-        e.target.id === "closeMenu" ||
-        e.target.id === "closeMenuBottom" ||
-        $(e.target).closest("#closeMenu").length
-      ) {
-        closeMenu();
-      }
-    });
-  });
- 
-  // Menu Account Drop
-  $("#open-account").on("mouseover", function () {
-    $("#header-account-drop").addClass("active");
-    $(this).addClass("active");
-  });
- 
-  $("#account-content").on("mouseleave", function () {
-    $("#header-account-drop").removeClass("active");
-    $("#open-account").removeClass("active");
-  });
- 
-  // Menu Search Drop
-  $("#open-search-drop").on("focusin", function () {
-    $("#search-drop-content").addClass("active");
-  });
- 
-  $("#open-search-drop").on("focusout", function () {
-    setTimeout(function () {
-        $("#search-drop-content").removeClass("active");
-    }, 150);
-  });
- 
-  // Mega Menu
-  $("#open-megamenu").on("mouseover", function () {
-    $("#megamenu-content").addClass("active");
-    $(".header-layout .header-bottom .menu-item-layout .menu-item.menu-category-list").addClass("active");
-    $(".header-layout  .header-bottom  .menu-item-layout  .menu-item.menu-category-list i").addClass("active");
-  });
- 
-  $("#open-megamenu").on("mouseleave", function () {
-    $("#megamenu-content").removeClass("active");
-    $(".header-layout .header-bottom .menu-item-layout .menu-item.menu-category-list").removeClass("active");
-    $(".header-layout .header-bottom .menu-item-layout .menu-item.menu-category-list i").removeClass("active");
-  });
- 
-  // Menu Cart Canvas
-  $("#open-cart").on("click", function () {
-    $("#cart-canvas").addClass("active");
-    $("#cart-overlay").addClass("active");
-  });
- 
-  $("#open-cart-mobile").on("click", function () {
-    $("#cart-canvas").addClass("active");
-    $("#cart-overlay").addClass("active");
-  });
- 
-  $("#cart-overlay").on("click", function () {
-    $("#cart-canvas").removeClass("active");
-    $("#cart-overlay").removeClass("active");
-  });
- 
-  $("#close-cart-canvas").on("click", function () {
-    $("#cart-canvas").removeClass("active");
-    $("#cart-overlay").removeClass("active");
-  });
- 
-  // Mobile Menu Canvas
-  $("#open-menu-mobile").on("click", function () {
-    $(".mobile-header-canvas").addClass("active");
-    $("#cart-overlay").addClass("active");
-  });
- 
-  $("#cart-overlay").on("click", function () {
-    $(".mobile-header-canvas").removeClass("active");
-    $("#cart-overlay").removeClass("active");
-  });
- 
-    // Menu Accordion
-  if (!isAnimating) {
-    isAnimating = true;
-    $('.accordion-btn').on('click', function () {
-      const content = $(this).closest('.accordion-item').find('.accordion-content');
-      const icon = $(this).closest('.accordion-item').find('.icon i');
- 
-      $(this).toggleClass('active');
- 
-      if (icon.hasClass('ri-arrow-down-s-line')) {
-        icon.removeClass('ri-arrow-down-s-line').addClass('ri-arrow-up-s-line');
-      } else {
-        icon.removeClass('ri-arrow-up-s-line').addClass('ri-arrow-down-s-line');
-      }
- 
-      // Close all other open items first (as discussed before)
-      $('.accordion-item').not($(this).closest('.accordion-item')).find('.accordion-btn').removeClass('active');
-      $('.accordion-item').not($(this).closest('.accordion-item')).find('.accordion-content').slideUp(500);
-      $('.accordion-item').not($(this).closest('.accordion-item')).find('.icon i').removeClass('ri-arrow-up-s-line').addClass('ri-arrow-down-s-line');
- 
- 
-      content.slideToggle(500, function () {
-        isAnimating = false;
-      });
- 
-    });
-  }
- 
-  // Dashboard Menu
-  $("#open-dashboard-menu").on("click", function () {
-    $("#dashboard-overlay").css({
-      "opacity": 1,
-      "display": "block"
-    });
- 
-    setTimeout(() => {
-      $("#dashboard-menu").css("transform", "translateX(0)");
-    }, 10);
- 
-    function closeMenu() {
-      $("#dashboard-menu").css("transform", "translateX(100%)");
- 
-      $("#dashboard-overlay").css("opacity", 0);
- 
-      setTimeout(() => {
-        $("#dashboard-overlay").css("display", "none");
-      }, 500);
-    }
- 
-    // Close menu by clicking the overlay or specific close buttons
-    $("#dashboard-overlay, #closeMenu, #closeMenuBottom").on("click", function (e) {
-      // Check if the click was directly on the overlay or on a close button
-      // Ensure we don't close if clicking inside the dashboard menu itself (unless it's a close button)
-      if (
-        e.target.id === "dashboard-overlay" || // Clicked directly on the overlay
-        e.target.id === "closeMenu" ||       // Clicked on closeMenu button
-        e.target.id === "closeMenuBottom" ||   // Clicked on closeMenuBottom button
-        $(e.target).closest("#closeMenu").length || // Clicked on an element inside closeMenu
-        $(e.target).closest("#closeMenuBottom").length // Clicked on an element inside closeMenuBottom
-      ) {
-        closeMenu();
-      }
-    });
-  });
- 
-  // Register Page Password Input
-  $('.input-group #show-password').on('click', function () {
-    const passwordInput = $('#password');
- 
-    const type = passwordInput.attr('type') === 'password' ? 'text' : 'password';
-    passwordInput.attr('type', type);
- 
-    $(this).toggleClass('ri-eye-fill ri-eye-off-fill');
-  });
- 
-  // Faq Accordion
-  if (!faqAnimating) {
-    faqAnimating = true;
-    $('.faq-btn').on('click', function () {
-      const content = $(this).closest('.faq-item').find('.faq-content');
-      const icon = $(this).closest('.faq-item').find('.icon i');
- 
-      $(this).toggleClass('active');
- 
-      if (icon.hasClass('ri-arrow-down-s-line')) {
-        icon.removeClass('ri-arrow-down-s-line').addClass('ri-arrow-up-s-line');
-      } else {
-        icon.removeClass('ri-arrow-up-s-line').addClass('ri-arrow-down-s-line');
-      }
- 
-      // Close all other open items first (as discussed before)
-      $('.faq-item').not($(this).closest('.faq-item')).find('.faq-btn').removeClass('active');
-      $('.faq-item').not($(this).closest('.faq-item')).find('.faq-content').slideUp(500);
-      $('.faq-item').not($(this).closest('.faq-item')).find('.icon i').removeClass('ri-arrow-up-s-line').addClass('ri-arrow-down-s-line');
- 
- 
-      content.slideToggle(500, function () {
-        faqAnimating = false;
-      });
- 
-    });
-  }
- 
- 
-  // Shop Accordion
-  let shop_accordion_animation = false;
-  $('.shop-sidebar-btn').on('click', function () {
-    const content = $(this).closest('.shop-sidebar-item').find('.shop-sidebar-content');
-    const icon = $(this).closest('.shop-sidebar-item').find('.shop-filter-icon');
-    const btn = $(this).closest('.shop-sidebar-item').find('.shop-sidebar-btn');
- 
-    if (!shop_accordion_animation) {
-      shop_accordion_animation = true;
- 
-      btn.toggleClass('shop-sidebar-btn-active');
- 
-      if (icon.hasClass('ri-arrow-down-s-line')) {
-        icon.removeClass('ri-arrow-down-s-line').addClass('ri-arrow-up-s-line');
-      } else {
-        icon.removeClass('ri-arrow-up-s-line').addClass('ri-arrow-down-s-line');
-      }
- 
-      content.slideToggle(500, function () {
-        shop_accordion_animation = false;
-      });
-    }
-  });
- 
-  // Price Range Input
-  document.querySelectorAll('.price-slider-container').forEach(container => {
- 
-    const slider1 = container.querySelector(".slider-1");
-    const slider2 = container.querySelector(".slider-2");
-    const range1 = container.querySelector(".range1");
-    const range2 = container.querySelector(".range2");
-    const progress = container.querySelector(".progress");
- 
-    const currencySymbol = 'تومان';
-    const minValue = 0;
-    const maxValue = 10000000;
-    const stepValue = 100000;
- 
-    slider1.min = minValue;
-    slider1.max = maxValue;
-    slider1.step = stepValue;
- 
-    slider2.min = minValue;
-    slider2.max = maxValue;
-    slider2.step = stepValue;
- 
-    function formatCurrency(value) {
-      return parseInt(value).toLocaleString('fa-IR') + ' ' + currencySymbol;
-    }
- 
-    function updateSliders() {
-      let val1 = parseInt(slider1.value);
-      let val2 = parseInt(slider2.value);
- 
-      if (val1 > val2) [val1, val2] = [val2, val1];
- 
-      slider1.value = val1;
-      slider2.value = val2;
- 
-      range1.innerText = formatCurrency(val1);
-      range2.innerText = formatCurrency(val2);
- 
-      const range = maxValue - minValue;
-      const percent1 = ((val1 - minValue) / range) * 100;
-      const percent2 = ((val2 - minValue) / range) * 100;
- 
-      progress.style.left = percent1 + "%";
-      progress.style.width = (percent2 - percent1) + "%";
-    }
- 
-    updateSliders();
- 
-    slider1.addEventListener("input", updateSliders);
-    slider2.addEventListener("input", updateSliders);
- 
-  });
- 
-  // Shop Filter Mobile Display
- 
-  // کلیک روی دکمه فیلتر موبایل
-  $('.filter-mobile-btn').on('click', function () {
-    $('.mobile-filter-list, .shop-overlay').toggleClass('open');
- 
-    if ($('.mobile-filter-list').hasClass('open')) {
-      $('.mobile-filter-list').css('height', '80vh');
-    } else {
-      $('.mobile-filter-list').css('height', 'fit-content');
-    }
- 
-  });
- 
-  $('.shop-overlay').on('click', function () {
-    $('.mobile-filter-list, .shop-overlay').removeClass('open');
- 
-    $('.mobile-filter-list').css('height', 'fit-content');
-  });
- 
-  // Product Detail Swiper
-  const thumbsSwiper = new Swiper(".thumbsSwiper", {
-    spaceBetween: 20,
-    slidesPerView: 4,
-    freeMode: true,
-    watchSlidesProgress: true,
-  });
- 
-  const galleySwiper = new Swiper(".galleySwiper", {
-    spaceBetween: 20,
-    thumbs: {
-      swiper: thumbsSwiper,
-    },
-    loop: true,
-    autoplay: {
-      delay: 5000,
-      disableOnInteraction: false,
-    },
-  });
- 
-  // Product Tabs
-  $('.tabs-btn-layout').on('click', 'button', function () {
-    $('.tabs-btn-layout button').removeClass('active');
-    $(this).addClass('active');
- 
-    $('.tabs-content-layout .item').removeClass('active');
-    $('.tabs-content-layout .' + $(this).data('tab')).addClass('active');
-  });
- 
- 
-  // Stars Ratings
-  $(function () {
-    let selectedRating = 0;
- 
-    const $stars = $('.star');
- 
-    function setStars(count) {
-      $stars.each(function () {
-        const v = parseInt($(this).attr('data-value'), 10);
-        // چون direction: rtl داریم، برای پر شدن از "کم تا زیاد" باید مطابق آرایه پیش برویم
-        $(this).toggleClass('filled', v <= count);
-      });
-    }
- 
-    // Preview روی هاور
-    $stars.on('mouseenter', function () {
-      const value = parseInt($(this).attr('data-value'), 10);
-      setStars(value);
-    });
- 
-    // وقتی موس میره بیرون، برگرد به امتیاز نهایی
-    $('#starRating').on('mouseleave', function () {
-      setStars(selectedRating);
-    });
- 
-    // کلیک = ذخیره نهایی
-    $stars.on('click', function () {
-      selectedRating = parseInt($(this).attr('data-value'), 10);
-      setStars(selectedRating);
-      $('#current-rating').text(selectedRating);
-    });
-  });
- 
-  // Product Swiper
-  document.querySelectorAll(".product-swiper").forEach((el) => {
-    new Swiper(el, {
-      spaceBetween: 20,
-      slidesPerView: 1,
-      loop: true,
-      breakpoints: {
-        550: { slidesPerView: 2 },
-        992: { slidesPerView: 3 },
-        1200: { slidesPerView: 4 },
-      },
-      autoplay: {
-        delay: 5000,
-        disableOnInteraction: false,
-      },
-    });
-  });
- 
-  // Hero Section
-  const heroSlider = new Swiper(".hero-slider", {
-    spaceBetween: 20,
-    slidesPerView: 1,
-    loop: true,
-    autoplay: {
-      delay: 5000,
-      disableOnInteraction: false,
-    },
-    navigation: {
-      nextEl: ".hero-slider-next",
-      prevEl: ".hero-slider-prev",
-    },
-  });
- 
- 
-  // Hero Section Counter
-  const counters = document.querySelectorAll(".counter");
-  // const hasRun = false; // این متغیر سراسری دیگر مناسب نیست
- 
-  const startCounting = (el) => {
-    const target = +el.getAttribute("data-target");
-    const duration = 2500; // می توانید این را هم برای هر شمارنده تنظیم کنید
-    const frameRate = 30;
-    const totalFrames = Math.round(duration / (1000 / frameRate));
-    let frame = 0;
- 
-    const counterInterval = setInterval(() => {
-      frame++;
-      const progress = frame / totalFrames;
-      const current = Math.floor(target * progress);
-      if (frame >= totalFrames) {
-        clearInterval(counterInterval);
-        el.textContent = target;
-      } else {
-        el.textContent = current;
-      }
-    }, 1000 / frameRate);
-  };
- 
-  const counterContainers = document.querySelectorAll(".counter-container");
- 
-  counterContainers.forEach(section => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        // entries شامل تمام بخش هایی است که observer رصد میکند
-        // در اینجا ما فقط یک بخش را رصد میکنیم، پس entries[0] کافیست
-        // اما چون هر observer برای یک section است، می توانیم اینطور بنویسیم:
-        const entry = entries[0];
-        if (entry.isIntersecting) {
-          // یافتن شمارنده های مربوط به این section
-          const sectionCounters = section.querySelectorAll(".counter");
-          sectionCounters.forEach(counter => {
-            // بررسی کنید آیا شمارنده قبلا شمارش شده است یا نه
-            // می توانیم یک attribute اضافه کنیم برای این منظور
-            if (!counter.dataset.counted) {
-              startCounting(counter);
-              counter.dataset.counted = "true"; // علامت گذاری به عنوان شمارش شده
-            }
-          });
-          // بعد از شمارش، می توانیم observer را unobserve کنیم اگر نمیخواهیم دوباره اجرا شود
-          // observer.unobserve(section);
-        }
-      },
-      { threshold: 0.3 }
+/**
+ * Main
+ */
+
+'use strict';
+
+let isRtl = window.Helpers.isRtl(),
+  isDarkStyle = window.Helpers.isDarkStyle(),
+  menu,
+  animate,
+  isHorizontalLayout = false;
+
+if (document.getElementById('layout-menu')) {
+  isHorizontalLayout = document.getElementById('layout-menu').classList.contains('menu-horizontal');
+}
+
+(function () {
+  // Button & Pagination Waves effect
+  if (typeof Waves !== 'undefined') {
+    Waves.init();
+    Waves.attach(
+      ".btn[class*='btn-']:not(.position-relative):not([class*='btn-outline-']):not([class*='btn-label-'])",
+      ['waves-light']
     );
-    observer.observe(section);
-  });
- 
- 
- 
-  // Category Slider
-  const categorySlider = new Swiper(".category-slider", {
-    spaceBetween: 20,
-    slidesPerView: 1,
-    loop: true,
-    breakpoints: {
-      600: { slidesPerView: 2 },
-      992: { slidesPerView: 3 },
-      1200: { slidesPerView: 4 },
-    },
-    autoplay: {
-      delay: 5000,
-      disableOnInteraction: false,
-    },
-  });
- 
- 
-  // Special Swiper
-  const SpecialSwiper = new Swiper(".special-swiper", {
-    spaceBetween: 20,
-    slidesPerView: 1,
-    loop: true,
-    breakpoints: {
-      500: { slidesPerView: 1 },
-      900: { slidesPerView: 2 },
-      1200: { slidesPerView: 3 },
-    },
-    autoplay: {
-      delay: 5000,
-      disableOnInteraction: false,
-    },
-  });
- 
- 
-  // Special Offer Time Counter
-  function startCountdown() {
-    const minutesEl = document.querySelector('.time-left-layout .minutes span');
-    const hoursEl = document.querySelector('.time-left-layout .hours span');
-    const daysEl = document.querySelector('.time-left-layout .days span');
- 
-    // این تابع روی همه‌ی صفحات اجرا می‌شه، ولی این المان‌ها فقط توی
-    // صفحه‌ی اصلی وجود دارن. اگه نبودن (مثلاً توی فروشگاه)، اصلاً
-    // شمارنده رو شروع نکن — وگرنه هر ثانیه روی null خطا می‌داد.
-    if (!minutesEl || !hoursEl || !daysEl) {
-      return;
-    }
- 
-    let totalSeconds = 365 * 24 * 60 * 60;
- 
-    const interval = setInterval(() => {
-      if (totalSeconds <= 0) {
-        clearInterval(interval);
-        minutesEl.textContent = '00';
-        hoursEl.textContent = '00';
-        daysEl.textContent = '00';
-        return;
-      }
- 
-      const days = Math.floor(totalSeconds / (60 * 60 * 24));
-      const hours = Math.floor((totalSeconds % (60 * 60 * 24)) / (60 * 60));
-      const minutes = Math.floor((totalSeconds % (60 * 60)) / 60);
- 
-      daysEl.textContent = String(days).padStart(2, '0');
-      hoursEl.textContent = String(hours).padStart(2, '0');
-      minutesEl.textContent = String(minutes).padStart(2, '0');
- 
-      totalSeconds--;
-    }, 1000);
+    Waves.attach("[class*='btn-outline-']:not(.position-relative)");
+    Waves.attach("[class*='btn-label-']:not(.position-relative)");
+    Waves.attach('.pagination .page-item .page-link');
+    Waves.attach('.dropdown-menu .dropdown-item');
+    Waves.attach('.light-style .list-group .list-group-item-action');
+    Waves.attach('.dark-style .list-group .list-group-item-action', ['waves-light']);
+    Waves.attach('.nav-tabs:not(.nav-tabs-widget) .nav-item .nav-link');
+    Waves.attach('.nav-pills .nav-item .nav-link', ['waves-light']);
+    Waves.attach('.menu-vertical .menu-item .menu-link.menu-toggle');
   }
-  startCountdown();
- 
- 
-  // Blog Swiper
-  const blogSwiper = new Swiper(".blog-swiper", {
-    spaceBetween: 20,
-    slidesPerView: 1,
-    loop: true,
-    breakpoints: {
-      550: { slidesPerView: 2 },
-      992: { slidesPerView: 3 },
-      1200: { slidesPerView: 4 },
-    },
-    autoplay: {
-      delay: 5000,
-      disableOnInteraction: false,
-    },
+
+  // Window scroll function for navbar
+  function onScroll() {
+    var layoutPage = document.querySelector('.layout-page');
+    if (layoutPage) {
+      if (window.pageYOffset > 0) {
+        layoutPage.classList.add('window-scrolled');
+      } else {
+        layoutPage.classList.remove('window-scrolled');
+      }
+    }
+  }
+  // On load time out
+  setTimeout(() => {
+    onScroll();
+  }, 200);
+
+  // On window scroll
+  window.onscroll = function () {
+    onScroll();
+  };
+
+  setTimeout(function () {
+    window.Helpers.initCustomOptionCheck();
+  }, 1000);
+
+  // Initialize menu
+  //-----------------
+
+  let layoutMenuEl = document.querySelectorAll('#layout-menu');
+  layoutMenuEl.forEach(function (element) {
+    menu = new Menu(element, {
+      orientation: isHorizontalLayout ? 'horizontal' : 'vertical',
+      closeChildren: isHorizontalLayout ? true : false,
+      // ? This option only works with Horizontal menu
+      showDropdownOnHover: localStorage.getItem('templateCustomizer-' + templateName + '--ShowDropdownOnHover') // If value(showDropdownOnHover) is set in local storage
+        ? localStorage.getItem('templateCustomizer-' + templateName + '--ShowDropdownOnHover') === 'true' // Use the local storage value
+        : window.templateCustomizer !== undefined // If value is set in config.js
+        ? window.templateCustomizer.settings.defaultShowDropdownOnHover // Use the config.js value
+        : true // Use this if you are not using the config.js and want to set value directly from here
+    });
+    // Change parameter to true if you want scroll animation
+    window.Helpers.scrollToActive((animate = false));
+    window.Helpers.mainMenu = menu;
   });
- 
-});
- 
-// Limited Text 
-function limitTextByClass(className, count) {
-  const elements = document.getElementsByClassName(className);
- 
-  // اگر هیچ عنصری با این کلاس پیدا نشد، ادامه نده
-  if (!elements || elements.length === 0) {
+
+  // Initialize menu togglers and bind click on each
+  let menuToggler = document.querySelectorAll('.layout-menu-toggle');
+  menuToggler.forEach(item => {
+    item.addEventListener('click', event => {
+      event.preventDefault();
+      window.Helpers.toggleCollapsed();
+      // Enable menu state with local storage support if enableMenuLocalStorage = true from config.js
+      if (config.enableMenuLocalStorage && !window.Helpers.isSmallScreen()) {
+        try {
+          localStorage.setItem(
+            'templateCustomizer-' + templateName + '--LayoutCollapsed',
+            String(window.Helpers.isCollapsed())
+          );
+          // Update customizer checkbox state on click of menu toggler
+          let layoutCollapsedCustomizerOptions = document.querySelector('.template-customizer-layouts-options');
+          if (layoutCollapsedCustomizerOptions) {
+            let layoutCollapsedVal = window.Helpers.isCollapsed() ? 'collapsed' : 'expanded';
+            layoutCollapsedCustomizerOptions.querySelector(`input[value="${layoutCollapsedVal}"]`).click();
+          }
+        } catch (e) {}
+      }
+    });
+  });
+
+  // Menu swipe gesture
+
+  // Detect swipe gesture on the target element and call swipe In
+  window.Helpers.swipeIn('.drag-target', function (e) {
+    window.Helpers.setCollapsed(false);
+  });
+
+  // Detect swipe gesture on the target element and call swipe Out
+  window.Helpers.swipeOut('#layout-menu', function (e) {
+    if (window.Helpers.isSmallScreen()) window.Helpers.setCollapsed(true);
+  });
+
+  // Display in main menu when menu scrolls
+  let menuInnerContainer = document.getElementsByClassName('menu-inner'),
+    menuInnerShadow = document.getElementsByClassName('menu-inner-shadow')[0];
+  if (menuInnerContainer.length > 0 && menuInnerShadow) {
+    menuInnerContainer[0].addEventListener('ps-scroll-y', function () {
+      if (this.querySelector('.ps__thumb-y').offsetTop) {
+        menuInnerShadow.style.display = 'block';
+      } else {
+        menuInnerShadow.style.display = 'none';
+      }
+    });
+  }
+
+  // Update light/dark image based on current style
+  function switchImage(style) {
+    if (style === 'system') {
+      if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        style = 'dark';
+      } else {
+        style = 'light';
+      }
+    }
+    const switchImagesList = [].slice.call(document.querySelectorAll('[data-app-' + style + '-img]'));
+    switchImagesList.map(function (imageEl) {
+      const setImage = imageEl.getAttribute('data-app-' + style + '-img');
+      imageEl.src = assetsPath + 'img/' + setImage; // Using window.assetsPath to get the exact relative path
+    });
+  }
+
+  //Style Switcher (Light/Dark/System Mode)
+  let styleSwitcher = document.querySelector('.dropdown-style-switcher');
+
+  // Get style from local storage or use 'system' as default
+  let storedStyle =
+    localStorage.getItem('templateCustomizer-' + templateName + '--Style') || //if no template style then use Customizer style
+    (window.templateCustomizer?.settings?.defaultStyle ?? 'light'); //!if there is no Customizer then use default style as light
+
+  // Set style on click of style switcher item if template customizer is enabled
+  if (window.templateCustomizer && styleSwitcher) {
+    let styleSwitcherItems = [].slice.call(styleSwitcher.children[1].querySelectorAll('.dropdown-item'));
+    styleSwitcherItems.forEach(function (item) {
+      item.addEventListener('click', function () {
+        let currentStyle = this.getAttribute('data-theme');
+        if (currentStyle === 'light') {
+          window.templateCustomizer.setStyle('light');
+        } else if (currentStyle === 'dark') {
+          window.templateCustomizer.setStyle('dark');
+        } else {
+          window.templateCustomizer.setStyle('system');
+        }
+      });
+    });
+
+    // Update style switcher icon based on the stored style
+
+    const styleSwitcherIcon = styleSwitcher.querySelector('i');
+
+    if (storedStyle === 'light') {
+      styleSwitcherIcon.classList.add('mdi-weather-sunny');
+      new bootstrap.Tooltip(styleSwitcherIcon, {
+        title: 'حالت روشن',
+        fallbackPlacements: ['bottom']
+      });
+    } else if (storedStyle === 'dark') {
+      styleSwitcherIcon.classList.add('mdi-weather-night');
+      new bootstrap.Tooltip(styleSwitcherIcon, {
+        title: 'حالت تیره',
+        fallbackPlacements: ['bottom']
+      });
+    } else {
+      styleSwitcherIcon.classList.add('mdi-monitor');
+      new bootstrap.Tooltip(styleSwitcherIcon, {
+        title: 'حالت سیستم',
+        fallbackPlacements: ['bottom']
+      });
+    }
+  }
+  // Run switchImage function based on the stored style
+  switchImage(storedStyle);
+
+  let languageDropdown = document.getElementsByClassName('dropdown-language');
+
+  if (languageDropdown.length) {
+    let dropdownItems = languageDropdown[0].querySelectorAll('.dropdown-item');
+    const dropdownActiveItem = languageDropdown[0].querySelector('.dropdown-item.active');
+
+    directionChange(dropdownActiveItem.dataset.textDirection);
+
+    for (let i = 0; i < dropdownItems.length; i++) {
+      dropdownItems[i].addEventListener('click', function () {
+        let textDirection = this.getAttribute('data-text-direction');
+        window.templateCustomizer.setLang(this.getAttribute('data-language'));
+        directionChange(textDirection);
+      });
+    }
+    function directionChange(textDirection) {
+      if (textDirection === 'rtl') {
+        if (localStorage.getItem('templateCustomizer-' + templateName + '--Rtl') !== 'true')
+          window.templateCustomizer ? window.templateCustomizer.setRtl(true) : '';
+      } else {
+        if (localStorage.getItem('templateCustomizer-' + templateName + '--Rtl') === 'true')
+          window.templateCustomizer ? window.templateCustomizer.setRtl(false) : '';
+      }
+    }
+  }
+
+  // add on click javascript for template customizer reset button id template-customizer-reset-btn
+
+  setTimeout(function () {
+    let templateCustomizerResetBtn = document.querySelector('.template-customizer-reset-btn');
+    if (templateCustomizerResetBtn) {
+      templateCustomizerResetBtn.onclick = function () {
+        window.location.href = baseUrl + 'lang/en';
+      };
+    }
+  }, 1500);
+
+  // Notification
+  // ------------
+  const notificationMarkAsReadAll = document.querySelector('.dropdown-notifications-all');
+  const notificationMarkAsReadList = document.querySelectorAll('.dropdown-notifications-read');
+
+  // Notification: Mark as all as read
+  if (notificationMarkAsReadAll) {
+    notificationMarkAsReadAll.addEventListener('click', event => {
+      notificationMarkAsReadList.forEach(item => {
+        item.closest('.dropdown-notifications-item').classList.add('marked-as-read');
+      });
+    });
+  }
+  // Notification: Mark as read/unread onclick of dot
+  if (notificationMarkAsReadList) {
+    notificationMarkAsReadList.forEach(item => {
+      item.addEventListener('click', event => {
+        item.closest('.dropdown-notifications-item').classList.toggle('marked-as-read');
+      });
+    });
+  }
+
+  // Notification: Mark as read/unread onclick of dot
+  const notificationArchiveMessageList = document.querySelectorAll('.dropdown-notifications-archive');
+  notificationArchiveMessageList.forEach(item => {
+    item.addEventListener('click', event => {
+      item.closest('.dropdown-notifications-item').remove();
+    });
+  });
+
+  // Init helpers & misc
+  // --------------------
+
+  // Init BS Tooltip
+  const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+  tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl);
+  });
+
+  // Accordion active class
+  const accordionActiveFunction = function (e) {
+    if (e.type == 'show.bs.collapse' || e.type == 'show.bs.collapse') {
+      e.target.closest('.accordion-item').classList.add('active');
+    } else {
+      e.target.closest('.accordion-item').classList.remove('active');
+    }
+  };
+
+  const accordionTriggerList = [].slice.call(document.querySelectorAll('.accordion'));
+  const accordionList = accordionTriggerList.map(function (accordionTriggerEl) {
+    accordionTriggerEl.addEventListener('show.bs.collapse', accordionActiveFunction);
+    accordionTriggerEl.addEventListener('hide.bs.collapse', accordionActiveFunction);
+  });
+
+  // If layout is RTL add .dropdown-menu-end class to .dropdown-menu
+  // if (isRtl) {
+  //   Helpers._addClass('dropdown-menu-end', document.querySelectorAll('#layout-navbar .dropdown-menu'));
+  // }
+
+  // Auto update layout based on screen size
+  window.Helpers.setAutoUpdate(true);
+
+  // Toggle Password Visibility
+  window.Helpers.initPasswordToggle();
+
+  // Speech To Text
+  window.Helpers.initSpeechToText();
+
+  // Nav tabs animation
+  window.Helpers.navTabsAnimation();
+
+  // Init PerfectScrollbar in Navbar Dropdown (i.e notification)
+  window.Helpers.initNavbarDropdownScrollbar();
+
+  let horizontalMenuTemplate = document.querySelector("[data-template^='horizontal-menu']");
+  if (horizontalMenuTemplate) {
+    // if screen size is small then set navbar fixed
+    if (window.innerWidth < window.Helpers.LAYOUT_BREAKPOINT) {
+      window.Helpers.setNavbarFixed('fixed');
+    } else {
+      window.Helpers.setNavbarFixed('');
+    }
+  }
+
+  // On window resize listener
+  // -------------------------
+  window.addEventListener(
+    'resize',
+    function (event) {
+      // Hide open search input and set value blank
+      if (window.innerWidth >= window.Helpers.LAYOUT_BREAKPOINT) {
+        if (document.querySelector('.search-input-wrapper')) {
+          document.querySelector('.search-input-wrapper').classList.add('d-none');
+          document.querySelector('.search-input').value = '';
+        }
+      }
+      // Horizontal Layout : Update menu based on window size
+      if (horizontalMenuTemplate) {
+        // if screen size is small then set navbar fixed
+        if (window.innerWidth < window.Helpers.LAYOUT_BREAKPOINT) {
+          window.Helpers.setNavbarFixed('fixed');
+        } else {
+          window.Helpers.setNavbarFixed('');
+        }
+        setTimeout(function () {
+          if (window.innerWidth < window.Helpers.LAYOUT_BREAKPOINT) {
+            if (document.getElementById('layout-menu')) {
+              if (document.getElementById('layout-menu').classList.contains('menu-horizontal')) {
+                menu.switchMenu('vertical');
+              }
+            }
+          } else {
+            if (document.getElementById('layout-menu')) {
+              if (document.getElementById('layout-menu').classList.contains('menu-vertical')) {
+                menu.switchMenu('horizontal');
+              }
+            }
+          }
+        }, 100);
+      }
+
+      window.Helpers.navTabsAnimation();
+    },
+    true
+  );
+
+  // Manage menu expanded/collapsed with templateCustomizer & local storage
+  //------------------------------------------------------------------
+
+  // If current layout is horizontal OR current window screen is small (overlay menu) than return from here
+  if (isHorizontalLayout || window.Helpers.isSmallScreen()) {
     return;
   }
- 
-  // روی تمام عناصری که این کلاس رو دارن حلقه بزن
-  for (let i = 0; i < elements.length; i++) {
-    const el = elements[i];
-    const fullText = el.textContent.trim();
- 
-    if (fullText.length > count) {
-      el.textContent = fullText.substring(0, count) + "...";
+
+  // If current layout is vertical and current window screen is > small
+
+  // Auto update menu collapsed/expanded based on the themeConfig
+  if (typeof TemplateCustomizer !== 'undefined') {
+    if (window.templateCustomizer.settings.defaultMenuCollapsed) {
+      window.Helpers.setCollapsed(true, false);
     } else {
-      el.textContent = fullText;
+      window.Helpers.setCollapsed(false, false);
     }
   }
-}
- 
-$(document).ready(function () {
-  function activateTab(tabId) {
-    $('.content').hide();
-    $('.tab-btn').removeClass("active");
-    $('#' + tabId).show();
-    $('.tab-btn[data-tab="' + tabId + '"]').addClass("active");
+
+  // Manage menu expanded/collapsed state with local storage support If enableMenuLocalStorage = true in config.js
+  if (typeof config !== 'undefined') {
+    if (config.enableMenuLocalStorage) {
+      try {
+        if (localStorage.getItem('templateCustomizer-' + templateName + '--LayoutCollapsed') !== null)
+          window.Helpers.setCollapsed(
+            localStorage.getItem('templateCustomizer-' + templateName + '--LayoutCollapsed') === 'true',
+            false
+          );
+      } catch (e) {}
+    }
   }
-  var firstActiveTab = $('.tab-btn.active').data('tab');
-  if (firstActiveTab) {
-    activateTab(firstActiveTab);
-  } else {
-    activateTab('tab1');
-  }
- 
-  $(".tab-btn").on('mouseover', function () {
-    var tabId = $(this).data('tab');
-    activateTab(tabId);
-  });
-});
- 
-$(document).ready(function () {
-  $('.canvas-header-tabs-layout button').on('click', function () {
-    var targetContentId = $(this).data('tab');
-    $('.canvas-header-tabs-layout button').removeClass('active');
-    $(this).addClass('active');
-    $('.canvas-header-content .canvas-header-self-content').removeClass('active');
-    $('#' + targetContentId).addClass('active');
-  });
-});
- 
-// --- فیلتر دسته‌بندی تودرتوی صفحه shop ---
-document.querySelectorAll('.shop-cat-toggle').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-        var childrenId = btn.getAttribute('aria-controls');
-        var children = document.getElementById(childrenId);
-        var isOpen = children.classList.toggle('open');
-        btn.classList.toggle('open', isOpen);
-        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+})();
+
+// ! Removed following code if you do't wish to use jQuery. Remember that navbar search functionality will stop working on removal.
+if (typeof $ !== 'undefined') {
+  $(function () {
+    // ! TODO: Required to load after DOM is ready, did this now with jQuery ready.
+    window.Helpers.initSidebarToggle();
+    // Toggle Universal Sidebar
+
+    // Navbar Search with autosuggest (typeahead)
+    // ? You can remove the following JS if you don't want to use search functionality.
+    //----------------------------------------------------------------------------------
+
+    var searchToggler = $('.search-toggler'),
+      searchInputWrapper = $('.search-input-wrapper'),
+      searchInput = $('.search-input'),
+      contentBackdrop = $('.content-backdrop');
+
+    // Open search input on click of search icon
+    if (searchToggler.length) {
+      searchToggler.on('click', function () {
+        if (searchInputWrapper.length) {
+          searchInputWrapper.toggleClass('d-none');
+          searchInput.focus();
+        }
+      });
+    }
+    // Open search on 'CTRL+/'
+    $(document).on('keydown', function (event) {
+      let ctrlKey = event.ctrlKey,
+        slashKey = event.which === 191;
+
+      if (ctrlKey && slashKey) {
+        if (searchInputWrapper.length) {
+          searchInputWrapper.toggleClass('d-none');
+          searchInput.focus();
+        }
+      }
     });
-});
- 
+    // Note: Following code is required to update container class of typeahead dropdown width on focus of search input. setTimeout is required to allow time to initiate Typeahead UI.
+    setTimeout(function () {
+      var twitterTypeahead = $('.twitter-typeahead');
+      searchInput.on('focus', function () {
+        if (searchInputWrapper.hasClass('container-xxl')) {
+          searchInputWrapper.find(twitterTypeahead).addClass('container-xxl');
+          twitterTypeahead.removeClass('container-fluid');
+        } else if (searchInputWrapper.hasClass('container-fluid')) {
+          searchInputWrapper.find(twitterTypeahead).addClass('container-fluid');
+          twitterTypeahead.removeClass('container-xxl');
+        }
+      });
+    }, 10);
+
+    if (searchInput.length) {
+      // Filter config
+      var filterConfig = function (data) {
+        return function findMatches(q, cb) {
+          let matches;
+          matches = [];
+          data.filter(function (i) {
+            if (i.name.toLowerCase().startsWith(q.toLowerCase())) {
+              matches.push(i);
+            } else if (
+              !i.name.toLowerCase().startsWith(q.toLowerCase()) &&
+              i.name.toLowerCase().includes(q.toLowerCase())
+            ) {
+              matches.push(i);
+              matches.sort(function (a, b) {
+                return b.name < a.name ? 1 : -1;
+              });
+            } else {
+              return [];
+            }
+          });
+          cb(matches);
+        };
+      };
+
+      // Search JSON
+      var searchJson = 'search-vertical.json'; // For vertical layout
+      if ($('#layout-menu').hasClass('menu-horizontal')) {
+        var searchJson = 'search-horizontal.json'; // For vertical layout
+      }
+      // Search API AJAX call
+      var searchData = $.ajax({
+        url: assetsPath + 'json/' + searchJson, //? Use your own search api instead
+        dataType: 'json',
+        async: false
+      }).responseJSON;
+      // Init typeahead on searchInput
+      searchInput.each(function () {
+        var $this = $(this);
+        searchInput
+          .typeahead(
+            {
+              hint: false,
+              classNames: {
+                menu: 'tt-menu navbar-search-suggestion',
+                cursor: 'active',
+                suggestion: 'suggestion d-flex justify-content-between px-3 py-2 w-100'
+              }
+            },
+            // ? Add/Update blocks as per need
+            // Pages
+            {
+              name: 'pages',
+              display: 'name',
+              limit: 8,
+              source: filterConfig(searchData.pages),
+              templates: {
+                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">صفحه‌های پنل</h6>',
+                suggestion: function ({ url, icon, name }) {
+                  return (
+                    '<a href="' +
+                    baseUrl +
+                    url +
+                    '">' +
+                    '<div>' +
+                    '<i class="mdi ' +
+                    icon +
+                    ' me-2"></i>' +
+                    '<span class="align-middle">' +
+                    name +
+                    '</span>' +
+                    '</div>' +
+                    '</a>'
+                  );
+                },
+                notFound:
+                  '<div class="not-found px-3 py-2">' +
+                  '<h6 class="suggestions-header text-primary mb-2">صفحه‌های پنل</h6>' +
+                  '<p class="py-2 mb-0"><i class="mdi mdi-alert-circle-outline me-2 mdi-14px"></i> موردی پیدا نشد</p>' +
+                  '</div>'
+              }
+            }
+          )
+          //On typeahead result render.
+          .bind('typeahead:render', function () {
+            // Show content backdrop,
+            contentBackdrop.addClass('show').removeClass('fade');
+          })
+          // On typeahead select
+          .bind('typeahead:select', function (ev, suggestion) {
+            // Open selected page
+            if (suggestion.url !== 'javascript:;') {
+              window.location = baseUrl + suggestion.url;
+            }
+          })
+          // On typeahead close
+          .bind('typeahead:close', function () {
+            // Clear search
+            searchInput.val('');
+            $this.typeahead('val', '');
+            // Hide search input wrapper
+            searchInputWrapper.addClass('d-none');
+            // Fade content backdrop
+            contentBackdrop.addClass('fade').removeClass('show');
+          });
+
+        // On searchInput keyup, Fade content backdrop if search input is blank
+        searchInput.on('keyup', function () {
+          if (searchInput.val() == '') {
+            contentBackdrop.addClass('fade').removeClass('show');
+          }
+        });
+      });
+
+      // Init PerfectScrollbar in search result
+      var psSearch;
+      $('.navbar-search-suggestion').each(function () {
+        psSearch = new PerfectScrollbar($(this)[0], {
+          wheelPropagation: false,
+          suppressScrollX: true
+        });
+      });
+
+      searchInput.on('keyup', function () {
+        psSearch.update();
+      });
+    }
+  });
+}

@@ -97,8 +97,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 Route::get('/all/data', [\App\Http\Controllers\Admin\CustomerController::class, 'data'])->name('all.data');
                 Route::prefix('details')->name('details.')->group(function () {
                     Route::get('/{customer}/overview', [\App\Http\Controllers\Admin\CustomerController::class, 'show'])->name('overview');
-                    Route::view('/billing', 'admin.apps.app-ecommerce-customer-details-billing')->name('billing');
-                    Route::view('/notifications', 'admin.apps.app-ecommerce-customer-details-notifications')->name('notifications');
                 });
             });
 

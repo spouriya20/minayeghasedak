@@ -173,6 +173,33 @@ $(function () {
         var val = $.fn.dataTable.util.escapeRegex($(this).val());
         statusColumn.search(val ? val : '', true, false).draw();
       });
+
+    // کارت‌های آمار بالای صفحه: با کلیک روی هر کارت، جدول فقط همان محصولات را نشان می‌دهد (کلیک دوباره = همه)
+    var activeFilter = null;
+    var lowLimit = window.productLowStockLimit || 3;
+    var filters = {
+      on_sale:      function (r) { return r.sale_state === 'active'; },
+      low_stock:    function (r) { return r.stock && Number(r.qty) >= 1 && Number(r.qty) <= lowLimit; },
+      out_of_stock: function (r) { return !r.stock; }
+    };
+
+    $.fn.dataTable.ext.search.push(function (settings, searchData, dataIndex, rowData) {
+      if (settings.nTable !== $('.datatables-products')[0] || !activeFilter || !filters[activeFilter]) return true;
+      return filters[activeFilter](rowData);
+    });
+
+    $(document).on('click keydown', '[data-product-filter]', function (e) {
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.type === 'keydown') e.preventDefault();
+
+      var key = $(this).attr('data-product-filter');
+      activeFilter = activeFilter === key ? null : key;
+
+      $('[data-product-filter]').removeClass('is-active');
+      if (activeFilter) $('[data-product-filter="' + activeFilter + '"]').addClass('is-active');
+
+      dt_products.draw();
+    });
  
     /* ------------------------------------------------------------------
      |  پنجره‌ی «تخفیف»

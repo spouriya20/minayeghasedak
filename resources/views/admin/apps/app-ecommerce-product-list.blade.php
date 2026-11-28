@@ -19,74 +19,68 @@
 <script>
     window.productListDataUrl = "{{ route('admin.ecommerce.product.list.data') }}";
     window.productEditUrlBase = "{{ url('/admin/ecommerce/product/edit') }}";
+    window.productLowStockLimit = {{ (int) $lowStockLimit }};
 </script>
 <h4 class="py-3 mb-4">
   <span class="text-muted fw-light">فروشگاه /</span> لیست محصولات
 </h4>
 
-<!-- Product List Widget -->
+<style>
+  .product-filter-card { cursor: pointer; transition: box-shadow .15s, transform .15s; }
+  .product-filter-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(46, 38, 61, .12); }
+  .product-filter-card.is-active { outline: 2px solid #7367f0; }
+</style>
 
-<div class="card mb-4">
-  <div class="card-widget-separator-wrapper">
-    <div class="card-body card-widget-separator">
-      <div class="row gy-4 gy-sm-1">
-        <div class="col-sm-6 col-lg-3">
-          <div class="d-flex justify-content-between align-items-start card-widget-1 border-end pb-3 pb-sm-0">
-            <div>
-              <p class="mb-2">فروش حضوری</p>
-              <h4 class="mb-2">$5,345.43</h4>
-              <p class="mb-0"><span class="me-2">۵۰۰۰ سفارش</span><span class="badge rounded-pill bg-label-success">+5.7%</span></p>
-            </div>
-            <div class="avatar me-sm-4">
-              <span class="avatar-initial rounded bg-label-secondary">
-                <i class="mdi mdi-home-outline mdi-24px"></i>
-              </span>
-            </div>
-          </div>
-          <hr class="d-none d-sm-block d-lg-none me-4">
+<!-- آمار محصولات (واقعی). کلیک روی هر کارت، جدول پایین را فیلتر می‌کند؛ کلیک دوباره = نمایش همه -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="card h-100">
+      <div class="card-body d-flex justify-content-between align-items-start">
+        <div>
+          <h3 class="mb-1">{{ $stats['total'] }}</h3>
+          <p class="mb-0 small">کل محصولات</p>
         </div>
-        <div class="col-sm-6 col-lg-3">
-          <div class="d-flex justify-content-between align-items-start card-widget-2 border-end pb-3 pb-sm-0">
-            <div>
-              <p class="mb-2">فروش اینترنتی</p>
-              <h4 class="mb-2">$674,347.12</h4>
-              <p class="mb-0"><span class="me-2">۲۱۰۰۰ سفارش</span><span class="badge rounded-pill bg-label-success">+12.4%</span></p>
-            </div>
-            <div class="avatar me-lg-4">
-              <span class="avatar-initial rounded bg-label-secondary">
-                <i class="mdi mdi-laptop mdi-24px"></i>
-              </span>
-            </div>
-          </div>
-          <hr class="d-none d-sm-block d-lg-none">
+        <div class="avatar">
+          <span class="avatar-initial rounded bg-label-primary"><i class="mdi mdi-shape-outline mdi-24px"></i></span>
         </div>
-        <div class="col-sm-6 col-lg-3">
-          <div class="d-flex justify-content-between align-items-start border-end pb-3 pb-sm-0 card-widget-3">
-            <div>
-              <p class="mb-2">تخفیف</p>
-              <h4 class="mb-2">$14,235.12</h4>
-              <p class="mb-0">۶۰۰۰ سفارش</p>
-            </div>
-            <div class="avatar me-sm-4">
-              <span class="avatar-initial rounded bg-label-secondary">
-                <i class="mdi mdi-wallet-giftcard mdi-24px"></i>
-              </span>
-            </div>
-          </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card h-100 product-filter-card" data-product-filter="on_sale" role="button" tabindex="0" title="نمایش فقط همین محصولات در جدول">
+      <div class="card-body d-flex justify-content-between align-items-start">
+        <div>
+          <h3 class="mb-1">{{ $stats['on_sale'] }}</h3>
+          <p class="mb-0 small">تخفیف فعال</p>
         </div>
-        <div class="col-sm-6 col-lg-3">
-          <div class="d-flex justify-content-between align-items-start">
-            <div>
-              <p class="mb-2">همکاری در فروش</p>
-              <h4 class="mb-2">$8,345.23</h4>
-              <p class="mb-0"><span class="me-2">۱۵۰ سفارش</span><span class="badge rounded-pill bg-label-danger">-3.5%</span></p>
-            </div>
-            <div class="avatar">
-              <span class="avatar-initial rounded bg-label-secondary">
-                <i class="mdi mdi-currency-usd mdi-24px"></i>
-              </span>
-            </div>
-          </div>
+        <div class="avatar">
+          <span class="avatar-initial rounded bg-label-danger"><i class="mdi mdi-tag-outline mdi-24px"></i></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card h-100 product-filter-card" data-product-filter="low_stock" role="button" tabindex="0" title="نمایش فقط همین محصولات در جدول">
+      <div class="card-body d-flex justify-content-between align-items-start">
+        <div>
+          <h3 class="mb-1">{{ $stats['low_stock'] }}</h3>
+          <p class="mb-0 small">کم‌موجود (۱ تا {{ $lowStockLimit }} عدد)</p>
+        </div>
+        <div class="avatar">
+          <span class="avatar-initial rounded bg-label-warning"><i class="mdi mdi-alert-outline mdi-24px"></i></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card h-100 product-filter-card" data-product-filter="out_of_stock" role="button" tabindex="0" title="نمایش فقط همین محصولات در جدول">
+      <div class="card-body d-flex justify-content-between align-items-start">
+        <div>
+          <h3 class="mb-1">{{ $stats['out_of_stock'] }}</h3>
+          <p class="mb-0 small">ناموجود</p>
+        </div>
+        <div class="avatar">
+          <span class="avatar-initial rounded bg-label-secondary"><i class="mdi mdi-package-variant-remove mdi-24px"></i></span>
         </div>
       </div>
     </div>

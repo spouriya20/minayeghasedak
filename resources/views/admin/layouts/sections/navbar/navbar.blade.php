@@ -118,16 +118,16 @@ $navbarDetached = ($navbarDetached ?? '');
         <li class="nav-item navbar-dropdown dropdown-user dropdown">
           <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
             <div class="avatar avatar-online">
-              <img src="{{ Auth::user() ? Auth::user()->profile_photo_url : asset('admin-assets/img/avatars/1.png') }}" alt class="w-px-40 h-auto rounded-circle">
+              <span class="avatar-initial rounded-circle bg-label-primary">{{ mb_substr(optional(Auth::user())->name ?? 'م', 0, 1) }}</span>
             </div>
           </a>
           <ul class="dropdown-menu dropdown-menu-end">
             <li>
-              <a class="dropdown-item" href="{{ Route::has('profile.show') ? route('profile.show') : url('pages/profile-user') }}">
+              <div class="dropdown-item pe-none">
                 <div class="d-flex">
                   <div class="flex-shrink-0 me-3">
                     <div class="avatar avatar-online">
-                      <img src="{{ Auth::user() ? Auth::user()->profile_photo_url : asset('admin-assets/img/avatars/1.png') }}" alt class="w-px-40 h-auto rounded-circle">
+                      <span class="avatar-initial rounded-circle bg-label-primary">{{ mb_substr(optional(Auth::user())->name ?? 'م', 0, 1) }}</span>
                     </div>
                   </div>
                   <div class="flex-grow-1">
@@ -141,21 +141,17 @@ $navbarDetached = ($navbarDetached ?? '');
                     <small class="text-muted">مدیر</small>
                   </div>
                 </div>
-              </a>
+              </div>
             </li>
             <li>
               <div class="dropdown-divider"></div>
             </li>
             <li>
-              <a class="dropdown-item" href="{{ Route::has('profile.show') ? route('profile.show') : url('pages/profile-user') }}">
-                <i class="mdi mdi-account-outline me-2"></i>
-                <span class="align-middle">پروفایل من</span>
+              <a class="dropdown-item" href="{{ url('/') }}" target="_blank" rel="noopener">
+                <i class="mdi mdi-storefront-outline me-2"></i>
+                <span class="align-middle">مشاهده‌ی سایت فروشگاه</span>
               </a>
             </li>
-            {{-- Note: removed API Tokens / Team management / Team switching menu items here -
-                 those belonged to the Laravel Jetstream package, which we are not using in this
-                 simple single-admin project. Add them back later only if multi-admin/team features
-                 are ever needed. --}}
             <li>
               <div class="dropdown-divider"></div>
             </li>
