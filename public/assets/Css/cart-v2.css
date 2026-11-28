@@ -296,7 +296,7 @@ body.mq-no-scroll { overflow: hidden; }
 }
 
 /* ==========================================================================
-   برچسب تخفیف: قرمز تند، سایه‌ی رنگی، درخشش ملایم (کارت فروشگاه، کارت صفحه‌ی اصلی، صفحه‌ی محصول)
+   برچسب تخفیف: قرمز تند با سایه‌ی رنگی، بدون انیمیشن (کارت فروشگاه، کارت صفحه‌ی اصلی، صفحه‌ی محصول)
    با .hm-card / .shop-product-card جلوی نام نوشته شده تا از قاعده‌های قدیمی ui-standard.css قوی‌تر باشد
    ========================================================================== */
 .hm-card .hm-card-badge.is-sale,
@@ -314,9 +314,6 @@ body.mq-no-scroll { overflow: hidden; }
   line-height: 1.25;
   text-shadow: 0 1px 2px rgba(0, 0, 0, .28);
   box-shadow: 0 8px 18px rgba(228, 0, 43, .45), 0 2px 4px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .45);
-  overflow: hidden;
-  isolation: isolate;
-  animation: mq-sale-pulse 2.4s ease-in-out infinite;
 }
 
 /* عدد درصد بزرگ‌تر از کلمه‌ی «تخفیف» */
@@ -332,34 +329,38 @@ body.mq-no-scroll { overflow: hidden; }
   font-weight: 800;
 }
 
-/* برق ملایمی که هر چند ثانیه روی برچسب می‌گذرد */
-.hm-card .hm-card-badge.is-sale::after,
-.shop-product-card .shop-product-card-badge.is-sale::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%);
-  transform: translateX(-130%);
-  animation: mq-sale-shine 3.4s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes mq-sale-shine {
-  0%, 55% { transform: translateX(-130%); }
-  100% { transform: translateX(130%); }
-}
-
-@keyframes mq-sale-pulse {
-  0%, 100% { box-shadow: 0 8px 18px rgba(228, 0, 43, .45), 0 2px 4px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 0 0 rgba(255, 45, 75, .5); }
-  50% { box-shadow: 0 10px 22px rgba(228, 0, 43, .55), 0 2px 4px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 0 7px rgba(255, 45, 75, 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
+/* کارت‌های باریک (موبایل، ۲ کارت در یک ردیف): برچسب کوچک‌تر و کمی نزدیک‌تر به گوشه.
+   اندازه‌ها از روی عرض خود کارت (container query) تعیین می‌شوند، نه عرض صفحه */
+@container (max-width: 230px) {
   .hm-card .hm-card-badge.is-sale,
-  .shop-product-card .shop-product-card-badge.is-sale,
-  .hm-card .hm-card-badge.is-sale::after,
-  .shop-product-card .shop-product-card-badge.is-sale::after { animation: none; }
+  .shop-product-card .shop-product-card-badge.is-sale {
+    right: 9px;
+    bottom: 9px;
+    gap: 3px;
+    padding: 4px 9px 4px 8px;
+    border-radius: 10px 10px 10px 3px;
+    font-size: 10px;
+    box-shadow: 0 4px 10px rgba(228, 0, 43, .4), inset 0 1px 0 rgba(255, 255, 255, .4);
+  }
+
+  .hm-card .hm-card-badge.is-sale b,
+  .shop-product-card .shop-product-card-badge.is-sale b {
+    font-size: 1.2em;
+  }
+
+  .hm-card .hm-card-badge.is-sale span,
+  .shop-product-card .shop-product-card-badge.is-sale span {
+    font-size: .92em;
+  }
+
+  .hm-card .hm-card-badge.is-new,
+  .shop-product-card .shop-product-card-badge.is-new {
+    right: 9px;
+    bottom: 9px;
+    padding: 3px 9px;
+    border-radius: 10px 10px 10px 3px;
+    font-size: 10px;
+  }
 }
 
 /* برچسب «جدید» (۱۴ روز اول ثبت اثر) */
@@ -393,6 +394,16 @@ body.mq-no-scroll { overflow: hidden; }
   box-shadow: 0 6px 14px rgba(228, 0, 43, .4), inset 0 1px 0 rgba(255, 255, 255, .4);
 }
 .pd-price .pd-price-old { font-size: calc(15px * var(--mq-fs, 1.1)); }
+
+/* موبایل: برچسب درصد در صفحه‌ی محصول کوچک‌تر */
+@media (max-width: 600px) {
+  .pd-price .pd-price-badge {
+    padding: 3px 11px;
+    font-size: calc(12px * var(--mq-fs, 1.1));
+  }
+
+  .pd-price .pd-price-old { font-size: calc(13px * var(--mq-fs, 1.1)); }
+}
 
 /* صفحه‌ی محصول: وقتی شمارنده در حال هماهنگ‌شدن با سبد است */
 .pd-qty.is-busy { opacity: .6; pointer-events: none; }
