@@ -24,6 +24,14 @@
 
   function urlFor(template, id) { return template.replace(':id', encodeURIComponent(id)); }
 
+  /* تخفیف: فقط برای نمایش. قیمت نهایی و قیمت قبل از تخفیف را سرور می‌فرستد (old_price فقط وقتی تخفیف فعال است پر می‌شود) */
+  function hasSale(l) { return !!(l && l.old_price && l.old_price > l.price); }
+
+  function percentOff(l) {
+    if (!hasSale(l)) return 0;
+    return Math.max(1, Math.min(99, Math.round((1 - l.price / l.old_price) * 100)));
+  }
+
   /* ---------------- درخواست به سرور ---------------- */
   function api(method, endpoint, body) {
     var options = {
@@ -140,19 +148,25 @@
         ? '<img src="' + esc(l.image) + '" alt="' + esc(l.name) + '">'
         : '<div class="mq-thumb-empty"><i class="ri-image-line"></i></div>';
 
+      var sale = hasSale(l);
+
       html +=
         (i ? '<hr>' : '') +
         '<div class="product-item" data-id="' + l.id + '" data-qty="' + l.qty + '" data-max="' + l.max + '">' +
           '<a href="' + esc(l.url) + '" class="a-unset">' + img + '</a>' +
           '<div class="product-detail">' +
             '<p class="title">' + esc(l.name) + '</p>' +
+            (sale ? '<span class="mq-sale-chip">' + percentOff(l) + '٪ تخفیف</span>' : '') +
             '<div class="bottom">' +
               '<div class="count">' +
                 '<i class="ri-add-line" data-act="plus" role="button" aria-label="افزایش"></i>' +
                 '<span>' + l.qty + '</span>' +
                 '<i class="ri-subtract-line" data-act="minus" role="button" aria-label="کاهش"></i>' +
               '</div>' +
-              '<div class="price"><span>' + fmt(l.line_total) + ' تومان</span></div>' +
+              '<div class="price">' +
+                (sale ? '<span class="mq-p-old">' + fmt(l.old_price * l.qty) + ' تومان</span>' : '') +
+                '<span class="mq-p-now">' + fmt(l.line_total) + ' تومان</span>' +
+              '</div>' +
             '</div>' +
             '<button type="button" class="mq-cart-remove" data-act="remove"><i class="ri-delete-bin-line"></i> حذف</button>' +
           '</div>' +
@@ -250,34 +264,115 @@
       return;
     }
 
+    /* شمارنده‌ی صفحه‌ی محصول (+ و −): با سبد کاملاً هماهنگ است (پایین‌تر: بخش «هماهنگی شمارنده‌ی صفحه‌ی محصول») */
+    if (pd && (target.closest('#pd-qty-plus') || target.closest('#pd-qty-minus'))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (pd.busy) return;
+
+      var line = pdLine();
+      var q = line ? line.qty : pd.wanted;
+      var limit = pdLimit(line);
+
+      if (target.closest('#pd-qty-plus')) {
+        if (q >= limit) { toast('حداکثر تعداد قابل سفارش از این اثر ' + limit + ' عدد است.', 'error'); return; }
+        if (line) pdRun(setQty(pd.pid, q + 1));
+        else { pd.wanted = q + 1; pdRender(); }
+      } else if (line) {
+        if (q <= 1) pd.wanted = 1;
+        pdRun(q <= 1 ? remove(pd.pid) : setQty(pd.pid, q - 1));
+      } else if (pd.wanted > 1) {
+        pd.wanted--;
+        pdRender();
+      }
+      return;
+    }
+
     var pdBtn = target.closest('#pd-cart-btn');
     if (pdBtn) {
       e.preventDefault();
       e.stopImmediatePropagation();
       if (pdBtn.disabled || pdBtn.classList.contains('is-loading')) return;
 
+      // اگر اثر همین الان در سبد است، دکمه «مشاهده سبد» است
+      if (pd && pdLine()) { open(); return; }
+
       var fav = document.querySelector('.pd-fav[data-product-id]');
       var pid = fav && fav.getAttribute('data-product-id');
       if (!pid) return;
 
       var qtyEl = document.getElementById('pd-qty-value');
-      var wanted = qtyEl ? parseInt(qtyEl.textContent, 10) || 1 : 1;
-      var label = pdBtn.querySelector('.pd-cart-label');
+      var wanted = pd ? pd.wanted : (qtyEl ? parseInt(qtyEl.textContent, 10) || 1 : 1);
 
       pdBtn.classList.add('is-loading');
-      add(pid, wanted).then(function (res) {
+      add(pid, wanted).then(function () {
         pdBtn.classList.remove('is-loading');
-        if (res.ok && res.data.ok && label) {
-          pdBtn.classList.add('is-added');
-          label.textContent = 'به سبد خرید اضافه شد';
-          setTimeout(function () {
-            pdBtn.classList.remove('is-added');
-            label.textContent = 'افزودن به سبد خرید';
-          }, 1800);
-        }
+        pdRender(); // اگر افزودن موفق بود، حالا اثر در سبد است و دکمه و شمارنده خودکار به‌روز می‌شوند
       });
     }
   }, true);
+
+  /* ---------------- هماهنگی شمارنده‌ی صفحه‌ی محصول با سبد ----------------
+   * اگر اثر در سبد نیست: شمارنده فقط «تعدادِ مورد نظر برای افزودن» است.
+   * اگر اثر در سبد هست: شمارنده همان تعدادِ داخل سبد است و + و − مستقیم سبد را عوض می‌کنند
+   * (− روی تعداد ۱ اثر را از سبد برمی‌دارد). هر تغییری از کشو یا صفحه‌ی سبد هم اینجا دیده می‌شود. */
+  var pd = null;
+
+  function pdLine() {
+    if (!pd || !state) return null;
+    for (var i = 0; i < state.lines.length; i++) {
+      if (Number(state.lines[i].id) === pd.pid) return state.lines[i];
+    }
+    return null;
+  }
+
+  function pdLimit(line) {
+    return line && line.max ? Math.min(pd.max, line.max) : pd.max;
+  }
+
+  function pdRender() {
+    if (!pd) return;
+    var line = pdLine();
+    var q = line ? line.qty : pd.wanted;
+
+    pd.valueEl.textContent = q;
+    pd.btn.classList.toggle('is-added', !!line);
+    if (pd.label) pd.label.textContent = line ? 'در سبد شما است — مشاهده سبد' : 'افزودن به سبد خرید';
+    if (pd.plus) pd.plus.disabled = q >= pdLimit(line);
+    pd.box.classList.toggle('is-busy', pd.busy);
+  }
+
+  function pdRun(promise) {
+    pd.busy = true;
+    pdRender();
+    return promise.then(function () { pd.busy = false; pdRender(); },
+                        function () { pd.busy = false; pdRender(); });
+  }
+
+  function pdInit() {
+    var box = document.querySelector('.pd-qty');
+    var valueEl = document.getElementById('pd-qty-value');
+    var btn = document.getElementById('pd-cart-btn');
+    var fav = document.querySelector('.pd-fav[data-product-id]');
+    if (!box || !valueEl || !btn || !fav || btn.disabled) return; // اثر ناموجود: شمارنده کاری نمی‌کند
+
+    var pid = parseInt(fav.getAttribute('data-product-id'), 10);
+    if (!pid) return;
+
+    pd = {
+      pid: pid, box: box, valueEl: valueEl, btn: btn,
+      plus: document.getElementById('pd-qty-plus'),
+      label: btn.querySelector('.pd-cart-label'),
+      max: parseInt(box.getAttribute('data-max') || '99', 10),
+      wanted: 1, busy: false
+    };
+
+    listeners.push(pdRender);
+    refresh();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pdInit);
+  else pdInit();
 
   /* ---------------- رابط برای صفحه‌ی سبد و تسویه ---------------- */
   window.mqCart = {
@@ -290,6 +385,8 @@
     toast: toast,
     fmt: fmt,
     esc: esc,
+    hasSale: hasSale,
+    percentOff: percentOff,
     getState: function () { return state; },
     hydrate: function (data) { apply(data); },
     onChange: function (fn) { listeners.push(fn); }

@@ -391,6 +391,8 @@ class OrderService
                 'product_id'   => $line['id'],
                 'quantity'     => $line['qty'],
                 'price'        => $line['price'],
+                // قیمت قبل از تخفیف همان لحظه (فقط اگر محصول واقعاً تخفیف داشت) برای «سود شما» در فاکتور
+                'original_price' => (! empty($line['old_price']) && $line['old_price'] > $line['price']) ? (int) $line['old_price'] : null,
                 'cost_price'   => $m ? (int) $m->cost_price : 0,
                 'product_name' => $line['name'],
                 'product_sku'  => $m ? $m->sku : null,

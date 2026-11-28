@@ -492,7 +492,7 @@
  
 .hm-offer-note {
   margin: 10px 0 0;
-  font-size: calc(11px * var(--mq-fs, 1.3));
+  font-size: calc(13px * var(--mq-fs, 1.3));
   line-height: 2;
   color: rgba(255, 255, 255, 0.75);
 }
@@ -510,8 +510,8 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  font-size: calc(10.5px * var(--mq-fs, 1.3));
-  color: rgba(255, 255, 255, 0.8);
+  font-size: calc(11.5px * var(--mq-fs, 1.3));
+  color: rgba(255, 255, 255, 0.85);
 }
  
 .hm-offer .time-left-layout div span {
@@ -563,15 +563,17 @@
   /* container: اندازه‌ی فونت و فاصله‌ی داخل کارت از روی «عرض خود کارت» حساب می‌شود (واحد cqw)،
      پس در هر اندازه‌ی صفحه (۴ کارت، ۳ کارت، ۲ کارت) متن کارت متناسب کوچک و بزرگ می‌شود */
   container-type: inline-size;
-  display: block;
+  /* ستونی: بخش پایین (قیمت) همیشه ته کارت می‌نشیند و کارت‌های هم‌ردیف هم‌قد می‌شوند، بدون فضای خالی اضافه */
+  display: flex;
+  flex-direction: column;
   color: inherit;
   text-decoration: none;
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition: transform 0.25s ease, filter 0.25s ease;
 }
  
 .hm-card:hover {
-  transform: translateY(-4px);
-  filter: drop-shadow(0 12px 16px rgba(36, 28, 88, 0.12));
+  transform: translateY(-5px);
+  filter: drop-shadow(0 14px 18px rgba(36, 28, 88, 0.16));
 }
  
 /* همون گنبد کم‌ارتفاع کارت فروشگاه */
@@ -592,6 +594,12 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.5s ease;
+}
+ 
+/* زوم ملایم عکس هنگام هاور */
+.hm-card:hover .hm-card-img img {
+  transform: scale(1.06);
 }
  
 .hm-card-empty {
@@ -603,6 +611,7 @@
   color: var(--white);
 }
  
+/* برچسب پایین‌راست عکس (ناموجود / تخفیف / جدید). ظاهر «تخفیف» و «جدید» در cart-v2.css است */
 .hm-card-badge {
   position: absolute;
   right: 14px;
@@ -617,7 +626,10 @@
 }
  
 .hm-card-body {
-  padding: clamp(10px, 5.6cqw, 16px) clamp(10px, 6.2cqw, 18px) clamp(10px, 5.8cqw, 17px);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(11px, 5cqw, 16px) clamp(11px, 5.6cqw, 17px) clamp(12px, 5.4cqw, 17px);
   background: var(--mq-surface);
   border: 1px solid var(--mq-card-border);
   border-top: none;
@@ -626,39 +638,86 @@
 }
  
 .hm-card-title {
-  /* حداکثر ۲ خط (مثل کارت فروشگاه)؛ اسم کامل‌تر دیده می‌شود و ارتفاع همه‌ی کارت‌ها یکی است */
+  /* حداکثر ۲ خط؛ ارتفاع اجباری ندارد (فضای خالی نمی‌سازد). قیمت با margin-top:auto پایین می‌نشیند */
   display: -webkit-box;
-  min-height: 3em;
-  margin: 0 0 clamp(6px, 3.6cqw, 12px);
+  margin: 0 0 clamp(8px, 3.6cqw, 12px);
   overflow: hidden;
-  font-size: clamp(12px, 6.2cqw, calc(14px * var(--mq-fs, 1.3)));
+  font-size: clamp(13px, 7cqw, calc(15.5px * var(--mq-fs, 1.3)));
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--primary);
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
  
-.hm-card-price {
+.hm-card-foot {
+  margin-top: auto;
+}
+ 
+/* ردیف قیمت قبل از تخفیف + مبلغ صرفه‌جویی (فقط کارت تخفیف‌دار) */
+.hm-card-oldrow {
   display: flex;
-  align-items: baseline;
-  gap: 5px;
-  min-height: 1.6em;
-  margin: 0;
-  color: var(--mq-price);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 4px;
   white-space: nowrap;
 }
  
-.hm-card-price strong {
+.hm-card-oldrow .hm-card-old {
+  /* ui-standard.css برای .hm-card-old عرض ۱۰۰٪ می‌گذارد (چیدمان قدیمی)؛ اینجا باید فقط به‌اندازه‌ی خودش جا بگیرد */
+  flex: 0 0 auto;
+  order: 0;
+  font-size: clamp(11px, 5.4cqw, calc(12.5px * var(--mq-fs, 1.3)));
+  line-height: 1.5;
+}
+ 
+/* متن صرفه‌جویی فقط در کارت‌های به‌اندازه‌ی کافی پهن نشان داده می‌شود تا در موبایل شلوغ نشود */
+.hm-card-save {
+  display: none;
+  min-width: 0;
   overflow: hidden;
-  font-size: clamp(12px, 6.8cqw, calc(15px * var(--mq-fs, 1.3)));
-  font-weight: 800;
   text-overflow: ellipsis;
+  font-size: clamp(10px, 4.6cqw, calc(11px * var(--mq-fs, 1.3)));
+  font-weight: 700;
+  color: #e4002b;
+}
+ 
+@container (min-width: 205px) {
+  .hm-card-save {
+    display: block;
+  }
+}
+ 
+.hm-card-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  min-height: 1.6em;
+  margin: 0;
+  color: var(--mq-price);
+}
+ 
+.hm-card-price strong {
+  font-size: clamp(14px, 8.4cqw, calc(19px * var(--mq-fs, 1.3)));
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
 }
  
 .hm-card-price span {
-  flex-shrink: 0;
-  font-size: clamp(9px, 4.4cqw, calc(10px * var(--mq-fs, 1.3)));
+  font-size: clamp(10.5px, 5cqw, calc(12px * var(--mq-fs, 1.3)));
+}
+ 
+/* قیمت نهایی کارت تخفیف‌دار قرمز تند است تا از قیمت معمولی جدا دیده شود */
+.hm-card-price.has-sale strong {
+  color: #e4002b;
+}
+ 
+/* کارت تخفیف‌دار: یک خط قرمز زیر کارت */
+.hm-card.is-sale .hm-card-body {
+  border-bottom: 3px solid #e4002b;
 }
  
 /* ---------------------------------------------------------------

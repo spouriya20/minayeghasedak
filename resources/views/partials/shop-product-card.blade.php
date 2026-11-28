@@ -6,6 +6,8 @@
     $maxQty         = $product->quantity ?? 99;
     $isOutOfStock   = ! $product->in_stock;
     $isOnSale       = ! $isOutOfStock && $product->is_on_sale;
+    // «جدید»: اثری که در ۱۴ روز اخیر ثبت شده (فقط اگر موجود و بدون تخفیف باشد؛ برچسب تخفیف اولویت دارد)
+    $isNew          = ! $isOutOfStock && ! $isOnSale && $product->created_at && $product->created_at->gt(now()->subDays(14));
  
     // کارت‌های اول صفحه (بالای صفحه، بدون اسکرول) فوری لود می‌شن و کارت اول اولویت بالا داره
     // (برای سرعت دیده‌شدن صفحه)؛ بقیه lazy هستن. صفحه‌هایی که imgIndex نمی‌فرستن (مثل
@@ -57,7 +59,9 @@
         @if ($isOutOfStock)
             <span class="shop-product-card-badge">ناموجود</span>
         @elseif ($isOnSale)
-            <span class="shop-product-card-badge is-sale">{{ $product->discount_percent }}٪ تخفیف</span>
+            <span class="shop-product-card-badge is-sale"><b>{{ $product->discount_percent }}٪</b><span>تخفیف</span></span>
+        @elseif ($isNew)
+            <span class="shop-product-card-badge is-new">جدید</span>
         @endif
  
     </div>

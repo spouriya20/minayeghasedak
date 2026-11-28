@@ -435,7 +435,7 @@
                                         <div class="pd-review-top">
                                             <p class="pd-review-name">
                                                 {{ $review->customer->name ?? 'کاربر' }}
-                                                <span class="pd-review-date">{{ $review->created_at->format('Y/m/d') }}</span>
+                                                <span class="pd-review-date">{{ \App\Support\Jalali::format($review->created_at, false) }}</span>
                                             </p>
                                             <div class="pd-review-stars">
                                                 @for ($i = 1; $i <= 5; $i++)

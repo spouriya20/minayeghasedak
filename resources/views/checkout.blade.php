@@ -146,7 +146,7 @@
                       @if ($method['city_only'] && $originCity)<small>فقط برای سفارش‌های داخل شهر {{ $originCity }}</small>@endif
                       @if ($isPostpaid)<small>هزینه‌ی ارسال هنگام تحویل سفارش پرداخت می‌شود و جزو مبلغ پرداخت آنلاین نیست.</small>@endif
                     </span>
-                    <strong>{{ $method['price'] > 0 ? number_format($method['price']) . ' تومان' : 'رایگان' }}</strong>
+                    <strong class="mq-amt">@if ($method['price'] > 0)<span class="mq-num">{{ number_format($method['price']) }}</span> <span class="mq-cur">تومان</span>@else رایگان @endif</strong>
                   </label>
                 @endforeach
               </div>
@@ -214,7 +214,12 @@
                     <div class="mq-thumb-empty"><i class="ri-image-line"></i></div>
                   @endif
                   <p>{{ $line['name'] }}<br><small>{{ $line['qty'] }} عدد</small></p>
-                  <b>{{ number_format($line['line_total']) }}</b>
+                  <div class="mq-mini-amount">
+                    @if (! empty($line['old_price']))
+                      <del><span class="mq-num">{{ number_format($line['old_price'] * $line['qty']) }}</span></del>
+                    @endif
+                    <b class="mq-amt"><span class="mq-num">{{ number_format($line['line_total']) }}</span> <span class="mq-cur">تومان</span></b>
+                  </div>
                 </div>
               @endforeach
             </div>
@@ -232,14 +237,14 @@
               <p class="mq-coupon-msg" id="mq-coupon-msg"></p>
             </div>
 
-            <div class="mq-sum-row"><span>جمع اقلام</span><strong id="mq-sum-subtotal">{{ number_format($quote['subtotal']) }} تومان</strong></div>
+            <div class="mq-sum-row"><span class="mq-sum-label">جمع اقلام</span><strong class="mq-amt" id="mq-sum-subtotal"><span class="mq-num">{{ number_format($quote['subtotal']) }}</span> <span class="mq-cur">تومان</span></strong></div>
             <div class="mq-sum-row is-discount" id="mq-sum-discount-row" @if ($quote['discount'] <= 0) style="display:none" @endif>
-              <span>تخفیف</span><strong id="mq-sum-discount">−{{ number_format($quote['discount']) }} تومان</strong>
+              <span class="mq-sum-label">تخفیف</span><strong class="mq-amt" id="mq-sum-discount"><span class="mq-num">−{{ number_format($quote['discount']) }}</span> <span class="mq-cur">تومان</span></strong>
             </div>
-            <div class="mq-sum-row"><span>هزینه‌ی ارسال</span><strong id="mq-sum-shipping">{{ $quote['shipping'] > 0 ? number_format($quote['shipping']) . ' تومان' . ($quote['shipping_postpaid'] ? ' (پس‌کرایه)' : '') : 'رایگان' }}</strong></div>
-            <div class="mq-sum-row is-total"><span>مبلغ قابل پرداخت <small id="mq-sum-total-note" style="font-weight:400">{{ $quote['shipping_postpaid'] ? '(بدون هزینه‌ی ارسال)' : '' }}</small></span><strong id="mq-sum-total">{{ number_format($quote['total']) }} تومان</strong></div>
+            <div class="mq-sum-row"><span class="mq-sum-label">هزینه‌ی ارسال</span><strong class="mq-amt" id="mq-sum-shipping">@if ($quote['shipping'] > 0)<span class="mq-num">{{ number_format($quote['shipping']) }}</span> <span class="mq-cur">تومان</span>@if ($quote['shipping_postpaid']) <span class="mq-sub">(پس‌کرایه)</span>@endif @else رایگان @endif</strong></div>
+            <div class="mq-sum-row is-total"><span class="mq-sum-label">مبلغ قابل پرداخت <small id="mq-sum-total-note" class="mq-sum-sub">{{ $quote['shipping_postpaid'] ? '(بدون هزینه‌ی ارسال)' : '' }}</small></span><strong class="mq-amt" id="mq-sum-total"><span class="mq-num">{{ number_format($quote['total']) }}</span> <span class="mq-cur">تومان</span></strong></div>
             <div class="mq-sum-row" id="mq-sum-due-row" @if (! $quote['shipping_postpaid']) style="display:none" @endif>
-              <span>هزینه‌ی ارسال هنگام تحویل</span><strong id="mq-sum-due">{{ number_format($quote['shipping']) }} تومان</strong>
+              <span class="mq-sum-label">هزینه‌ی ارسال هنگام تحویل</span><strong class="mq-amt" id="mq-sum-due"><span class="mq-num">{{ number_format($quote['shipping']) }}</span> <span class="mq-cur">تومان</span></strong>
             </div>
 
             <button type="submit" class="mq-btn mq-btn-primary mq-btn-block" id="mq-pay-btn" style="margin-top:18px" @if (! $canPay) disabled @endif>
@@ -268,6 +273,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var couponUrl = @json(route('checkout.coupon.apply'));
   var removeUrl = @json(route('checkout.coupon.remove'));
   var fmt = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  // مبلغ + «تومان» به‌صورت یک تکه‌ی جدانشدنی (عدد چپ‌به‌راست، تا علامت و ویرگول به‌هم نریزند)
+  var money = function (n) { return '<span class="mq-num">' + fmt(n) + '</span> <span class="mq-cur">تومان</span>'; };
   var subtotal = parseInt(form.getAttribute('data-subtotal'), 10) || 0;
   var discount = parseInt(form.getAttribute('data-discount'), 10) || 0;
   var requireTerms = form.getAttribute('data-require-terms') === '1';
@@ -418,11 +425,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var online = Math.max(0, subtotal - discount) + (postpaid ? 0 : price);
 
-    document.getElementById('mq-sum-shipping').textContent = price > 0 ? fmt(price) + ' تومان' + (postpaid ? ' (پس‌کرایه)' : '') : 'رایگان';
-    document.getElementById('mq-sum-total').textContent = fmt(online) + ' تومان';
+    document.getElementById('mq-sum-shipping').innerHTML = price > 0 ? money(price) + (postpaid ? ' <span class="mq-sub">(پس‌کرایه)</span>' : '') : 'رایگان';
+    document.getElementById('mq-sum-total').innerHTML = money(online);
     document.getElementById('mq-sum-total-note').textContent = postpaid ? '(بدون هزینه‌ی ارسال)' : '';
     document.getElementById('mq-sum-due-row').style.display = postpaid ? '' : 'none';
-    document.getElementById('mq-sum-due').textContent = fmt(price) + ' تومان';
+    document.getElementById('mq-sum-due').innerHTML = money(price);
     document.getElementById('mq-expected-total').value = online;
 
     // روش‌های پرداخت اقساطی فقط در بازه‌ی مبلغ مجازشان فعال‌اند (مبلغ آنلاین = پس از تخفیف و بدون پس‌کرایه)

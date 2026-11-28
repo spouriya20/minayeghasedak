@@ -94,7 +94,7 @@
             @endif
             <li>
               <span class="h6 me-1">تاریخ عضویت:</span>
-              <span>{{ $customer->created_at->format('Y-m-d') }}</span>
+              <span>{{ \App\Support\Jalali::format($customer->created_at, false) }}</span>
             </li>
           </ul>
         </div>
@@ -160,7 +160,7 @@
               @php $s = $statusLabels[$order->status] ?? ['title' => $order->status, 'class' => 'bg-label-secondary']; @endphp
               <tr>
                 <td><a href="{{ route('admin.ecommerce.order.details', $order->id) }}">#{{ $order->id }}</a></td>
-                <td>{{ $order->created_at->format('Y-m-d') }}</td>
+                <td>{{ \App\Support\Jalali::format($order->created_at, false) }}</td>
                 <td><span class="badge rounded-pill {{ $s['class'] }}">{{ $s['title'] }}</span></td>
                 <td>{{ number_format($order->total_price) }} تومان</td>
               </tr>

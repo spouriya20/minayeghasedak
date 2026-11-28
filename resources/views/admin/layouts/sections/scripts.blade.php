@@ -11,6 +11,7 @@
 <!-- END: Page Vendor JS-->
 <!-- BEGIN: Theme JS-->
 <script src="{{ asset('admin-assets/js/main.js') }}"></script>
+<script src="{{ asset('admin-assets/js/jalali-datetime.js') }}"></script>
 
 <!-- END: Theme JS-->
 <!-- Pricing Modal JS-->

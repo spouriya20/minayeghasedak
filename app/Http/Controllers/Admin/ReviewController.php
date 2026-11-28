@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
  
 use App\Http\Controllers\Controller;
 use App\Models\Review;
+use App\Support\Jalali;
 use Illuminate\Http\Request;
  
 class ReviewController extends Controller
@@ -47,7 +48,7 @@ class ReviewController extends Controller
                 'customer' => $review->customer->name ?? 'مهمان',
                 'comment'  => $review->comment,
                 'rating'   => $review->rating,
-                'date'     => $review->created_at->format('Y-m-d'),
+                'date'     => Jalali::format($review->created_at, false),
                 'status'   => $review->status,
             ];
         });

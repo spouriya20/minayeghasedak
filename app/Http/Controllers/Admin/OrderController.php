@@ -27,18 +27,67 @@ class OrderController extends Controller
     public function index()
     {
         $counts = [
-            'pending_payment' => Order::where('payment_status', 'pending')->count(),
-            'delivered'       => Order::where('status', 'delivered')->count(),
-            'cancelled'       => Order::where('status', 'cancelled')->count(),
-            'failed_payment'  => Order::where('payment_status', 'failed')->count(),
+            'pending_payment'   => Order::where('payment_status', 'pending')->count(),
+            // پرداخت‌شده و هنوز ارسال نشده: کاری که الان باید انجام شود
+            'awaiting_shipment' => Order::where('payment_status', 'paid')->whereIn('status', ['pending', 'processing'])->count(),
+            'shipped'           => Order::where('status', 'shipped')->count(),
+            'delivered'         => Order::where('status', 'delivered')->count(),
+            'cancelled'         => Order::where('status', 'cancelled')->count(),
+            'failed_payment'    => Order::where('payment_status', 'failed')->count(),
         ];
 
-        return view('admin.apps.app-ecommerce-order-list', compact('counts'));
+        $chart = $this->recentOrdersChart(14);
+
+        return view('admin.apps.app-ecommerce-order-list', compact('counts', 'chart'));
+    }
+
+    /**
+     * نمودار واقعی: تعداد و مبلغ سفارش‌های پرداخت‌شده (غیرلغوشده) در N روز اخیر.
+     * روزها بر اساس تقویم شمسی و وقت تهران هستند.
+     */
+    private function recentOrdersChart(int $days): array
+    {
+        $from = Jalali::dayStart($days - 1);
+
+        $paid = Order::where('payment_status', 'paid')
+            ->where('status', '!=', 'cancelled')
+            ->where('paid_at', '>=', $from)
+            ->get(['paid_at', 'total_price']);
+
+        $counts = [];
+        $sums = [];
+        foreach ($paid as $order) {
+            $key = Jalali::dayKey($order->paid_at);
+            $counts[$key] = ($counts[$key] ?? 0) + 1;
+            $sums[$key] = ($sums[$key] ?? 0) + (int) $order->total_price;
+        }
+
+        $labels = [];
+        $orderSeries = [];
+        $revenueSeries = [];
+
+        $date = $from->copy()->setTimezone('Asia/Tehran');
+        for ($i = 0; $i < $days; $i++, $date->addDay()) {
+            $key = $date->format('Y-m-d');
+            $labels[] = Jalali::short($date);
+            $orderSeries[] = (int) ($counts[$key] ?? 0);
+            $revenueSeries[] = (int) ($sums[$key] ?? 0);
+        }
+
+        return [
+            'labels'        => $labels,
+            'orders'        => $orderSeries,
+            'revenue'       => $revenueSeries,
+            'total_orders'  => array_sum($orderSeries),
+            'total_revenue' => array_sum($revenueSeries),
+            'days'          => $days,
+        ];
     }
 
     public function data()
     {
-        $orders = Order::with('customer')->orderByDesc('created_at')->get();
+        // جدیدترین سفارش اول (در جدول هم پیش‌فرض بر اساس همین زمان مرتب می‌شود)
+        $orders = Order::with('customer')->orderByDesc('created_at')->orderByDesc('id')->get();
 
         $data = $orders->map(function ($order) {
             return [
@@ -46,6 +95,7 @@ class OrderController extends Controller
                 'number'         => $order->display_number,
                 // تاریخ و ساعت به وقت تهران
                 'date'           => Jalali::format($order->created_at),
+                'created_ts'     => $order->created_at ? $order->created_at->getTimestamp() : 0, // فقط برای مرتب‌سازی جدول
                 'customer_name'  => $order->customer->name ?? 'مهمان',
                 'customer_phone' => $order->customer->phone ?? '-',
                 'total_price'    => number_format($order->total_price) . ' تومان',

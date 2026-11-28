@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 
 /**
  * تبدیل تاریخ میلادی به شمسی (بدون نیاز به پکیج اضافه).
@@ -40,6 +41,91 @@ class Jalali
         [$jy, $jm, $jd] = self::fromGregorian((int) $local->format('Y'), (int) $local->format('n'), (int) $local->format('j'));
 
         return $jd . ' ' . self::MONTHS[$jm] . ' ' . $jy;
+    }
+
+    /* ------------------------------------------------------------------
+     |  بازه‌های زمانی شمسی (برای داشبورد و آمار)
+     |  همه‌ی ورودی/خروجی‌ها Carbon به منطقه‌ی زمانی برنامه (برای کوئری دیتابیس) هستند،
+     |  ولی مرز ماه و هفته و روز بر اساس تقویم شمسی و وقت تهران محاسبه می‌شود.
+     | ------------------------------------------------------------------ */
+
+    /** اکنون به وقت تهران */
+    public static function nowLocal(): CarbonInterface
+    {
+        return Carbon::now(self::TZ);
+    }
+
+    /** ابتدای ماه شمسی؛ $offset = 0 ماه جاری، -1 ماه قبل، ... */
+    public static function monthStart(int $offset = 0): CarbonInterface
+    {
+        $now = self::nowLocal();
+        [$jy, $jm] = self::fromGregorian((int) $now->format('Y'), (int) $now->format('n'), (int) $now->format('j'));
+
+        $jm += $offset;
+        while ($jm < 1) { $jm += 12; $jy--; }
+        while ($jm > 12) { $jm -= 12; $jy++; }
+
+        [$gy, $gm, $gd] = self::toGregorian($jy, $jm, 1);
+
+        return Carbon::create($gy, $gm, $gd, 0, 0, 0, self::TZ)->setTimezone(config('app.timezone'));
+    }
+
+    /** آخرین ثانیه‌ی ماه شمسی (برای ماه جاری یعنی پایان همین ماه، نه «تا الان») */
+    public static function monthEnd(int $offset = 0): CarbonInterface
+    {
+        return self::monthStart($offset + 1)->subSecond();
+    }
+
+    /** ابتدای هفته (شنبه، ۰۰:۰۰ تهران)؛ $offset = -1 هفته‌ی قبل */
+    public static function weekStart(int $offset = 0): CarbonInterface
+    {
+        $now = self::nowLocal()->startOfDay();
+        $sinceSaturday = ((int) $now->dayOfWeek + 1) % 7; // یکشنبه=0 در Carbon ← شنبه=۰ روز پیش
+
+        return $now->subDays($sinceSaturday)->addWeeks($offset)->setTimezone(config('app.timezone'));
+    }
+
+    /** آخرین ثانیه‌ی هفته (جمعه شب) */
+    public static function weekEnd(int $offset = 0): CarbonInterface
+    {
+        return self::weekStart($offset + 1)->subSecond();
+    }
+
+    /** ابتدای روز (۰۰:۰۰ تهران)، $daysAgo روز قبل */
+    public static function dayStart(int $daysAgo = 0): CarbonInterface
+    {
+        return self::nowLocal()->startOfDay()->subDays($daysAgo)->setTimezone(config('app.timezone'));
+    }
+
+    /** نام روز هفته برای تاریخ (به وقت تهران): شنبه ... جمعه */
+    public static function weekdayName(CarbonInterface $date): string
+    {
+        $names = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+
+        return $names[((int) self::local($date)->dayOfWeek + 1) % 7];
+    }
+
+    /** شماره‌ی روز در ماه شمسی (۱ تا ۳۱) */
+    public static function dayNumber(CarbonInterface $date): int
+    {
+        $local = self::local($date);
+
+        return self::fromGregorian((int) $local->format('Y'), (int) $local->format('n'), (int) $local->format('j'))[2];
+    }
+
+    /** «7 آذر» (برای محور نمودارها) */
+    public static function short(CarbonInterface $date): string
+    {
+        $local = self::local($date);
+        [, $jm, $jd] = self::fromGregorian((int) $local->format('Y'), (int) $local->format('n'), (int) $local->format('j'));
+
+        return $jd . ' ' . self::MONTHS[$jm];
+    }
+
+    /** کلید روز به وقت تهران (برای دسته‌بندی رکوردها): 2026-11-28 */
+    public static function dayKey($date): string
+    {
+        return Carbon::parse($date)->setTimezone(self::TZ)->format('Y-m-d');
     }
 
     /** فقط ساعت به وقت تهران: 14:35 */

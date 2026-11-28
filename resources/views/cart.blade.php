@@ -38,6 +38,9 @@ document.addEventListener('DOMContentLoaded', function () {
   var urls = window.MQ_CART.urls;
   var esc = cart.esc, fmt = cart.fmt;
 
+  // هر وقت موجودی یک اثر به این عدد یا کمتر برسد، زیر آن اثر هشدار «تنها N عدد موجود است» نشان داده می‌شود
+  var LOW_STOCK = 3;
+
   function render(s) {
     if (!s.lines.length) {
       root.innerHTML =
@@ -54,15 +57,24 @@ document.addEventListener('DOMContentLoaded', function () {
       var img = l.image
         ? '<img src="' + esc(l.image) + '" alt="' + esc(l.name) + '" loading="lazy">'
         : '<div class="mq-thumb-empty" style="width:100%;height:100%"><i class="ri-image-line"></i></div>';
-      var low = l.stock <= 3
-        ? '<span class="mq-low">' + (l.stock === 1 ? 'تنها ۱ عدد موجود است' : 'تنها ' + l.stock + ' عدد موجود است') + '</span>' : '';
+      var sale = cart.hasSale(l);
+      var low = l.stock <= LOW_STOCK
+        ? '<div class="mq-stock-note"><i class="ri-error-warning-line"></i><span>' +
+          (l.stock === 1 ? 'تنها ۱ عدد موجود است' : 'تنها ' + l.stock + ' عدد موجود است') + '</span></div>' : '';
 
       return '<article class="mq-cart-row" data-id="' + l.id + '" data-qty="' + l.qty + '" data-max="' + l.max + '">' +
         '<a class="mq-cart-img" href="' + esc(l.url) + '">' + img + '</a>' +
         '<div class="mq-cart-info">' +
           (l.category ? '<p class="mq-cart-cat">' + esc(l.category) + '</p>' : '') +
           '<a class="mq-cart-name" href="' + esc(l.url) + '">' + esc(l.name) + '</a>' +
-          '<span class="mq-cart-unit">قیمت هر عدد: ' + fmt(l.price) + ' تومان</span>' + low +
+          '<div class="mq-cart-unit">' +
+            '<span class="mq-unit-label">قیمت هر عدد</span>' +
+            '<span class="mq-unit-prices">' +
+              (sale ? '<del class="mq-old-price">' + fmt(l.old_price) + '</del>' : '') +
+              '<span class="mq-now-price">' + fmt(l.price) + ' <small>تومان</small></span>' +
+            '</span>' +
+            (sale ? '<span class="mq-sale-chip">' + cart.percentOff(l) + '٪ تخفیف</span>' : '') +
+          '</div>' + low +
         '</div>' +
         '<div class="mq-cart-side">' +
           '<div class="mq-qty">' +
@@ -70,11 +82,17 @@ document.addEventListener('DOMContentLoaded', function () {
             '<span>' + l.qty + '</span>' +
             '<button type="button" data-act="minus" aria-label="کاهش تعداد">−</button>' +
           '</div>' +
-          '<div class="mq-cart-line-total">' + fmt(l.line_total) + '<small>تومان</small></div>' +
+          '<div class="mq-cart-line-total">' +
+            (sale ? '<del class="mq-old-total">' + fmt(l.old_price * l.qty) + ' تومان</del>' : '') +
+            '<span class="mq-total-now">' + fmt(l.line_total) + ' <small>تومان</small></span>' +
+          '</div>' +
           '<button type="button" class="mq-remove-btn" data-act="remove"><i class="ri-delete-bin-line"></i> حذف از سبد</button>' +
         '</div>' +
       '</article>';
     }).join('');
+
+    // جمع سودی که مشتری از تخفیف آثار می‌برد (فقط نمایشی)
+    var saved = s.lines.reduce(function (sum, l) { return sum + (cart.hasSale(l) ? (l.old_price - l.price) * l.qty : 0); }, 0);
 
     var minWarn = s.min_order && s.subtotal < s.min_order
       ? '<div class="mq-notice">حداقل مبلغ سفارش ' + fmt(s.min_order) + ' تومان است؛ ' + fmt(s.min_order - s.subtotal) + ' تومان دیگر به سبد اضافه کنید.</div>' : '';
@@ -99,6 +117,7 @@ document.addEventListener('DOMContentLoaded', function () {
           '<h2 class="mq-card-title">خلاصه‌ی سفارش</h2>' +
           '<div class="mq-sum-row"><span>تعداد اقلام</span><strong>' + s.count + ' عدد</strong></div>' +
           '<div class="mq-sum-row"><span>جمع اقلام</span><strong>' + fmt(s.subtotal) + ' تومان</strong></div>' +
+          (saved > 0 ? '<div class="mq-sum-row is-discount"><span>سود شما از تخفیف آثار</span><strong>' + fmt(saved) + ' تومان</strong></div>' : '') +
           '<div class="mq-sum-row is-total"><span>جمع اقلام</span><strong>' + fmt(s.subtotal) + ' تومان</strong></div>' +
           minWarn +
           '<p class="mq-sum-note">هزینه‌ی ارسال بر اساس روشی که در مرحله‌ی بعد انتخاب می‌کنید حساب می‌شود.' + (freeNote ? ' <b>' + freeNote + '</b>' : '') + ' کد تخفیف را هم در همان مرحله وارد کنید.</p>' +

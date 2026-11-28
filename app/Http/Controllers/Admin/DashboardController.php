@@ -11,6 +11,7 @@ use App\Models\PageView;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Review;
+use App\Support\Jalali;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -55,7 +56,7 @@ class DashboardController extends Controller
      */
     private function getTopStats(): array
     {
-        $startOfMonth = now()->startOfMonth();
+        $startOfMonth = Jalali::monthStart();
  
         $newCustomersThisMonth = Customer::where('created_at', '>=', $startOfMonth)->count();
  
@@ -90,11 +91,11 @@ class DashboardController extends Controller
         $totalCount  = (clone $approved)->count();
  
         // رشد نسبت به ماه قبل (تعداد نظرات تایید شده این ماه در مقابل ماه قبل)
-        $thisMonthCount = (clone $approved)->where('created_at', '>=', now()->startOfMonth())->count();
+        $thisMonthCount = (clone $approved)->where('created_at', '>=', Jalali::monthStart())->count();
         $lastMonthCount = (clone $approved)
             ->whereBetween('created_at', [
-                now()->subMonthNoOverflow()->startOfMonth(),
-                now()->subMonthNoOverflow()->endOfMonth(),
+                Jalali::monthStart(-1),
+                Jalali::monthEnd(-1),
             ])->count();
  
         $growthPercent = $lastMonthCount > 0
@@ -114,13 +115,13 @@ class DashboardController extends Controller
      */
     private function getSessionsStats(): array
     {
-        $thisMonthSessions = PageView::where('visited_at', '>=', now()->startOfMonth())
+        $thisMonthSessions = PageView::where('visited_at', '>=', Jalali::monthStart())
             ->distinct('session_id')
             ->count('session_id');
  
         $lastMonthSessions = PageView::whereBetween('visited_at', [
-                now()->subMonthNoOverflow()->startOfMonth(),
-                now()->subMonthNoOverflow()->endOfMonth(),
+                Jalali::monthStart(-1),
+                Jalali::monthEnd(-1),
             ])
             ->distinct('session_id')
             ->count('session_id');
@@ -141,29 +142,33 @@ class DashboardController extends Controller
      */
     private function getSalesThisMonth(): array
     {
-        $startOfMonth = now()->startOfMonth();
-        $today        = now()->endOfDay();
- 
+        $startOfMonth = Jalali::monthStart();
+        $now          = now();
+
         $totalThisMonth = Order::where('payment_status', 'paid')->where('status', '!=', 'cancelled')
             ->where('paid_at', '>=', $startOfMonth)
             ->sum('total_price');
- 
-        $dailySums = Order::where('payment_status', 'paid')->where('status', '!=', 'cancelled')
-            ->whereBetween('paid_at', [$startOfMonth, $today])
-            ->selectRaw('DATE(paid_at) as day, SUM(total_price) as total')
-            ->groupBy('day')
-            ->orderBy('day')
-            ->pluck('total', 'day');
- 
-        // پرکردن روزهای بدون فروش با صفر، تا نمودار پیوسته باشه
+
+        // فروش هر روز: روزها بر اساس تقویم شمسی و وقت تهران دسته‌بندی می‌شوند
+        $dailySums = [];
+        $paidOrders = Order::where('payment_status', 'paid')->where('status', '!=', 'cancelled')
+            ->whereBetween('paid_at', [$startOfMonth, $now])
+            ->get(['paid_at', 'total_price']);
+
+        foreach ($paidOrders as $paid) {
+            $key = Jalali::dayKey($paid->paid_at);
+            $dailySums[$key] = ($dailySums[$key] ?? 0) + (int) $paid->total_price;
+        }
+
+        // پرکردن روزهای بدون فروش با صفر، تا نمودار پیوسته باشه (برچسب = شماره‌ی روز در ماه شمسی)
         $series = [];
         $labels = [];
-        for ($date = $startOfMonth->copy(); $date->lte($today); $date->addDay()) {
-            $key      = $date->format('Y-m-d');
-            $labels[] = $date->format('j');
-            $series[] = (int) ($dailySums[$key] ?? 0);
+        $todayLocal = Jalali::nowLocal()->endOfDay();
+        for ($date = $startOfMonth->copy()->setTimezone('Asia/Tehran'); $date->lte($todayLocal); $date->addDay()) {
+            $labels[] = Jalali::dayNumber($date);
+            $series[] = (int) ($dailySums[$date->format('Y-m-d')] ?? 0);
         }
- 
+
         return [
             'total'  => (int) $totalThisMonth,
             'labels' => $labels,
@@ -177,8 +182,8 @@ class DashboardController extends Controller
      */
     private function getWeeklySalesByCategory(array $enamelIds, array $turquoiseIds): array
     {
-        $startOfWeek = now()->startOfWeek();
-        $endOfWeek   = now()->endOfWeek();
+        $startOfWeek = Jalali::weekStart();
+        $endOfWeek   = Jalali::weekEnd();
  
         $enamelTotal    = $this->sumCategorySales($enamelIds, $startOfWeek, $endOfWeek);
         $turquoiseTotal = $this->sumCategorySales($turquoiseIds, $startOfWeek, $endOfWeek);
@@ -187,7 +192,7 @@ class DashboardController extends Controller
  
         // رشد نسبت به هفته‌ی قبل (کل، برای نمایش درصد بالای کارت)
         $lastWeekTotal = Order::where('payment_status', 'paid')->where('status', '!=', 'cancelled')
-            ->whereBetween('paid_at', [now()->subWeek()->startOfWeek(), now()->subWeek()->endOfWeek()])
+            ->whereBetween('paid_at', [Jalali::weekStart(-1), Jalali::weekEnd(-1)])
             ->sum('total_price');
  
         $growthPercent = $lastWeekTotal > 0
@@ -255,10 +260,10 @@ class DashboardController extends Controller
         $totalViews = PageView::count(); // شامل بازدیدهای کلی سایت (product_id خالی) هم می‌شود
  
         // رشد بازدید نسبت به ماه قبل
-        $thisMonth = PageView::where('visited_at', '>=', now()->startOfMonth())->count();
+        $thisMonth = PageView::where('visited_at', '>=', Jalali::monthStart())->count();
         $lastMonth = PageView::whereBetween('visited_at', [
-            now()->subMonthNoOverflow()->startOfMonth(),
-            now()->subMonthNoOverflow()->endOfMonth(),
+            Jalali::monthStart(-1),
+            Jalali::monthEnd(-1),
         ])->count();
  
         $growthPercent = $lastMonth > 0
@@ -284,35 +289,35 @@ class DashboardController extends Controller
      */
     private function getVisitsByDay(): array
     {
-        $from = now()->subDays(6)->startOfDay();
-        $to   = now()->endOfDay();
- 
-        $dailyCounts = PageView::whereBetween('visited_at', [$from, $to])
-            ->selectRaw('DATE(visited_at) as day, COUNT(*) as total')
-            ->groupBy('day')
-            ->pluck('total', 'day');
- 
+        $from = Jalali::dayStart(6);
+        $to   = now();
+
+        $dailyCounts = [];
+        $visits = PageView::whereBetween('visited_at', [$from, $to])->pluck('visited_at');
+        foreach ($visits as $visitedAt) {
+            $key = Jalali::dayKey($visitedAt);
+            $dailyCounts[$key] = ($dailyCounts[$key] ?? 0) + 1;
+        }
+
         $labels = [];
         $series = [];
-        $persianWeekDays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
- 
+
         $busiestDay   = null;
         $busiestCount = -1;
- 
-        for ($date = $from->copy(); $date->lte($to); $date->addDay()) {
-            $key   = $date->format('Y-m-d');
-            $count = (int) ($dailyCounts[$key] ?? 0);
- 
-            // Carbon dayOfWeek: 0=یکشنبه در تقویم میلادی پیش‌فرض؛ برای سادگی از اندیس خود Carbon استفاده می‌کنیم
-            $labels[] = $persianWeekDays[$date->dayOfWeekIso % 7];
+
+        // ۷ روز اخیر به وقت تهران؛ برچسب = نام روز هفته‌ی شمسی (شنبه ... جمعه)
+        for ($date = $from->copy()->setTimezone('Asia/Tehran'), $i = 0; $i < 7; $date->addDay(), $i++) {
+            $count = (int) ($dailyCounts[$date->format('Y-m-d')] ?? 0);
+
+            $labels[] = Jalali::weekdayName($date);
             $series[] = $count;
- 
+
             if ($count > $busiestCount) {
                 $busiestCount = $count;
                 $busiestDay   = $labels[count($labels) - 1];
             }
         }
- 
+
         return [
             'labels'        => $labels,
             'series'        => $series,
@@ -342,11 +347,11 @@ class DashboardController extends Controller
  
         $lastMonthViews = PageView::whereNotNull('product_id')
             ->whereBetween('visited_at', [
-                now()->subMonthNoOverflow()->startOfMonth(),
-                now()->subMonthNoOverflow()->endOfMonth(),
+                Jalali::monthStart(-1),
+                Jalali::monthEnd(-1),
             ])->count();
         $thisMonthViews = PageView::whereNotNull('product_id')
-            ->where('visited_at', '>=', now()->startOfMonth())->count();
+            ->where('visited_at', '>=', Jalali::monthStart())->count();
  
         $viewsGrowth = $lastMonthViews > 0
             ? round((($thisMonthViews - $lastMonthViews) / $lastMonthViews) * 100, 1)
@@ -354,11 +359,11 @@ class DashboardController extends Controller
  
         $lastMonthOrders = Order::where('payment_status', 'paid')->where('status', '!=', 'cancelled')
             ->whereBetween('paid_at', [
-                now()->subMonthNoOverflow()->startOfMonth(),
-                now()->subMonthNoOverflow()->endOfMonth(),
+                Jalali::monthStart(-1),
+                Jalali::monthEnd(-1),
             ])->count();
         $thisMonthOrders = Order::where('payment_status', 'paid')->where('status', '!=', 'cancelled')
-            ->where('paid_at', '>=', now()->startOfMonth())->count();
+            ->where('paid_at', '>=', Jalali::monthStart())->count();
  
         $ordersGrowth = $lastMonthOrders > 0
             ? round((($thisMonthOrders - $lastMonthOrders) / $lastMonthOrders) * 100, 1)

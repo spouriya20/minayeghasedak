@@ -39,10 +39,18 @@
         td { padding: 10px; border-bottom: 1px solid #eeecf4; vertical-align: top; }
         td.num, th.num { text-align: left; white-space: nowrap; }
         td small { color: #6d6a85; display: block; }
+        /* مبلغ + «تومان»: همیشه کنار هم؛ عدد چپ‌به‌راست تا ویرگول و علامت منفی به‌هم نریزد */
+        .amt { white-space: nowrap; }
+        .amt .n { display: inline-block; direction: ltr; unicode-bidi: isolate; }
+        .amt .c { font-size: .85em; font-weight: 400; margin-inline-start: 3px; }
 
         .totals { margin: 16px 0 0 auto; width: 340px; max-width: 100%; }
         .totals div { display: flex; justify-content: space-between; padding: 6px 0; }
         .totals .discount b { color: #1d7a4b; }
+        .old-unit { display: block; color: #9a98a8; text-decoration: line-through; font-size: .85em; }
+        .saved { margin: 12px 0 0 auto; width: 340px; max-width: 100%; padding: 9px 12px; border: 1px dashed #1d7a4b; border-radius: 8px; background: #eaf6ef; color: #1d7a4b; font-weight: 700; }
+        .saved .row { display: flex; justify-content: space-between; gap: 10px; }
+        .saved small { display: block; margin-top: 3px; font-weight: 400; color: #3f6a54; }
         .totals .grand { border-top: 2px solid #241C58; margin-top: 6px; padding-top: 10px; font-size: 16px; font-weight: 800; color: #241C58; }
         .words { margin-top: 10px; padding: 10px 14px; background: #f6f4fb; border-radius: 10px; }
         .words b { color: #241C58; }
@@ -136,21 +144,35 @@
                         @if ($item->product_sku)<small>کد کالا: <span dir="ltr">{{ $item->product_sku }}</span></small>@endif
                     </td>
                     <td class="num">{{ $item->quantity }}</td>
-                    <td class="num">{{ number_format($item->price) }}</td>
-                    <td class="num">{{ number_format($item->price * $item->quantity) }}</td>
+                    <td class="num">
+                        @if ($item->original_price && $item->original_price > $item->price)
+                            <span class="old-unit amt"><span class="n">{{ number_format($item->original_price) }}</span> <span class="c">تومان</span></span>
+                        @endif
+                        <span class="amt"><span class="n">{{ number_format($item->price) }}</span> <span class="c">تومان</span></span>
+                    </td>
+                    <td class="num"><span class="amt"><span class="n">{{ number_format($item->price * $item->quantity) }}</span> <span class="c">تومان</span></span></td>
                 </tr>
             @endforeach
         </tbody>
     </table>
 
     <div class="totals">
-        <div><span>جمع اقلام</span><b>{{ number_format($subtotal) }}</b></div>
+        <div><span>جمع اقلام</span><b class="amt"><span class="n">{{ number_format($subtotal) }}</span> <span class="c">تومان</span></b></div>
         @if ($order->discount_amount > 0)
-            <div class="discount"><span>تخفیف</span><b>−{{ number_format($order->discount_amount) }}</b></div>
+            <div class="discount"><span>تخفیف</span><b class="amt"><span class="n">−{{ number_format($order->discount_amount) }}</span> <span class="c">تومان</span></b></div>
         @endif
-        <div><span>هزینه‌ی ارسال{{ $order->shipping_method_label ? ' (' . $order->shipping_method_label . ')' : '' }}</span><b>{{ $order->shipping_cost > 0 ? number_format($order->shipping_cost) . ($order->shipping_postpaid ? ' (پس‌کرایه)' : '') : 'رایگان' }}</b></div>
-        <div class="grand"><span>{{ $order->shipping_postpaid ? 'مبلغ پرداخت‌شده (بدون پس‌کرایه)' : 'مبلغ قابل پرداخت' }}</span><span>{{ number_format($order->total_price) }} تومان</span></div>
+        <div><span>هزینه‌ی ارسال{{ $order->shipping_method_label ? ' (' . $order->shipping_method_label . ')' : '' }}</span><b class="amt">@if ($order->shipping_cost > 0)<span class="n">{{ number_format($order->shipping_cost) }}</span> <span class="c">تومان</span>@if ($order->shipping_postpaid) <span class="c">(پس‌کرایه)</span>@endif @else رایگان @endif</b></div>
+        <div class="grand"><span>{{ $order->shipping_postpaid ? 'مبلغ پرداخت‌شده (بدون پس‌کرایه)' : 'مبلغ قابل پرداخت' }}</span><span class="amt"><span class="n">{{ number_format($order->total_price) }}</span> <span class="c">تومان</span></span></div>
     </div>
+
+    @if ($totalSavings > 0)
+        <div class="saved">
+            <div class="row"><span>سود شما از این خرید</span><span class="amt"><span class="n">{{ number_format($totalSavings) }}</span> <span class="c">تومان</span></span></div>
+            @if ($saleSavings > 0 && $order->discount_amount > 0)
+                <small>تخفیف آثار: {{ number_format($saleSavings) }} تومان + کد تخفیف: {{ number_format($order->discount_amount) }} تومان</small>
+            @endif
+        </div>
+    @endif
 
     <div class="words"><b>مبلغ به حروف:</b> {{ $words }}</div>
 

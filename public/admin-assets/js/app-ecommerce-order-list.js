@@ -29,7 +29,7 @@ $(function () {
   };
  
   if (dt_order_table.length) {
-    dt_order_table.DataTable({
+    var orderTable = dt_order_table.DataTable({
       ajax: window.orderListDataUrl,
       columns: [
         { data: 'id' },
@@ -55,6 +55,8 @@ $(function () {
           // تاریخ و ساعت به وقت تهران
           targets: 1,
           render: function (data, type, full) {
+            // مرتب‌سازی بر اساس زمان واقعی ثبت سفارش (نه متن تاریخ)
+            if (type === 'sort') return full['created_ts'] || 0;
             return '<span class="text-nowrap" dir="ltr">' + esc(full['date']) + '</span>';
           }
         },
@@ -121,8 +123,7 @@ $(function () {
           }
         }
       ],
-      // جدیدترین سفارش اول (شماره‌ی داخلی به ترتیب زمان زیاد می‌شود)
-      order: [0, 'desc'],
+      order: [[1, 'desc']], // پیش‌فرض: جدیدترین سفارش بالا
       language: {
         search: '',
         searchPlaceholder: 'جستجوی سفارش',
@@ -131,6 +132,35 @@ $(function () {
         paginate: { next: 'بعدی', previous: 'قبلی' },
         lengthMenu: 'نمایش _MENU_ مورد'
       }
+    });
+
+    // کارت‌های آمار بالای صفحه: با کلیک روی هر کارت، جدول فقط همان سفارش‌ها را نشان می‌دهد (کلیک دوباره = نمایش همه)
+    var activeFilter = null;
+    var filters = {
+      pending_payment:   function (r) { return r.payment_status === 'pending'; },
+      awaiting_shipment: function (r) { return r.payment_status === 'paid' && (r.status === 'pending' || r.status === 'processing'); },
+      shipped:           function (r) { return r.status === 'shipped'; },
+      delivered:         function (r) { return r.status === 'delivered'; },
+      cancelled:         function (r) { return r.status === 'cancelled'; },
+      failed_payment:    function (r) { return r.payment_status === 'failed'; }
+    };
+
+    $.fn.dataTable.ext.search.push(function (settings, searchData, dataIndex, rowData) {
+      if (settings.nTable !== dt_order_table[0] || !activeFilter || !filters[activeFilter]) return true;
+      return filters[activeFilter](rowData);
+    });
+
+    $(document).on('click keydown', '[data-order-filter]', function (e) {
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.type === 'keydown') e.preventDefault();
+
+      var key = $(this).attr('data-order-filter');
+      activeFilter = activeFilter === key ? null : key;
+
+      $('[data-order-filter]').removeClass('is-active');
+      if (activeFilter) $('[data-order-filter="' + activeFilter + '"]').addClass('is-active');
+
+      orderTable.draw();
     });
   }
 });

@@ -49,14 +49,21 @@ class InvoiceController extends Controller
         $order->load(['items.product', 'customer']);
 
         $subtotal = 0;
+        $saleSavings = 0; // سود مشتری از تخفیف خودِ محصولات (قیمت اصلی منهای قیمت پرداخت‌شده)
         foreach ($order->items as $item) {
             $subtotal += (int) $item->price * (int) $item->quantity;
+
+            if ($item->original_price && (int) $item->original_price > (int) $item->price) {
+                $saleSavings += ((int) $item->original_price - (int) $item->price) * (int) $item->quantity;
+            }
         }
 
         $response = response()->view('invoices.show', [
             'order'     => $order,
             'seller'    => InvoiceSettings::get(),
             'subtotal'  => $subtotal,
+            'saleSavings' => $saleSavings,
+            'totalSavings' => $saleSavings + (int) $order->discount_amount,
             'dateFa'    => Jalali::long($order->paid_at ?: $order->created_at),
             'orderedFa' => Jalali::format($order->created_at),
             'paidFa'    => $order->paid_at ? Jalali::format($order->paid_at) : null,
