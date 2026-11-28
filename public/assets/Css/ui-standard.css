@@ -264,6 +264,34 @@
 .mq-search-all,
 .mq-search-recent { gap: 10px; }
 
+/* هر جستجوی اخیر: لینک + دکمه‌ی حذف (×) سمت چپ ردیف */
+.mq-search-row { position: relative; }
+.mq-search-row > .mq-search-item { padding-inline-end: 46px; }
+
+.mq-search-remove {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 8px;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #8a8798;
+  font-size: calc(16px * var(--mq-fs, 1.1));
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+.mq-search-remove:hover,
+.mq-search-remove:focus-visible {
+  background: #ece8f3;
+  color: var(--mq-wine);
+}
+
 .mq-search-all > i:first-child,
 .mq-search-recent > i:first-child {
   flex-shrink: 0;

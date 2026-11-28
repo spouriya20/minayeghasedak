@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     {{-- صفحه‌ی ورود نباید در نتایج گوگل بیاید --}}
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/png" href="{{ asset('assets/assets/photo/mark-perfume-favicon.png') }}" />
+    <link rel="icon" href="{{ \App\Support\SiteLogo::url() }}" />
     {{-- فونت‌های اصلی از قبل لود می‌شن (همزمان با CSS) تا متن با فونت پیش‌فرض نپره --}}
     <link rel="preload" href="{{ asset('assets/assets/fonts/Vazirmatn-FD-Regular.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('assets/assets/fonts/Vazirmatn-FD-Bold.woff2') }}" as="font" type="font/woff2" crossorigin>

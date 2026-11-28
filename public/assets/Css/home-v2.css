@@ -654,7 +654,7 @@
   margin-top: auto;
 }
  
-/* ردیف قیمت قبل از تخفیف + مبلغ صرفه‌جویی (فقط کارت تخفیف‌دار) */
+/* ردیف قیمت قبل از تخفیف (فقط کارت تخفیف‌دار) */
 .hm-card-oldrow {
   display: flex;
   align-items: center;
@@ -670,23 +670,6 @@
   order: 0;
   font-size: clamp(12px, 6cqw, calc(14.5px * var(--mq-fs, 1.3)));
   line-height: 1.5;
-}
- 
-/* متن صرفه‌جویی فقط در کارت‌های به‌اندازه‌ی کافی پهن نشان داده می‌شود تا در موبایل شلوغ نشود */
-.hm-card-save {
-  display: none;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: clamp(10px, 4.6cqw, calc(11px * var(--mq-fs, 1.3)));
-  font-weight: 700;
-  color: #e4002b;
-}
- 
-@container (min-width: 205px) {
-  .hm-card-save {
-    display: block;
-  }
 }
  
 .hm-card-price {

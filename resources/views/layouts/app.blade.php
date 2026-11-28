@@ -5,7 +5,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" type="image/png" href="{{ asset('assets/assets/photo/mark-perfume-favicon.png') }}" />
+    <link rel="icon" href="{{ \App\Support\SiteLogo::url() }}" />
+    <link rel="apple-touch-icon" href="{{ \App\Support\SiteLogo::url() }}" />
     {{-- فونت‌های اصلی از قبل لود می‌شن (همزمان با CSS) تا متن با فونت پیش‌فرض نپره --}}
     <link rel="preload" href="{{ asset('assets/assets/fonts/Vazirmatn-FD-Regular.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('assets/assets/fonts/Vazirmatn-FD-Bold.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -15,7 +16,6 @@
     <link rel="stylesheet" href="{{ asset('assets/Css/header-v2.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/Css/header-account.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/Css/design-v2.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/Css/footer.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/main.css') }}" />
     {{-- فوتر جدید: آخر از همه‌ی استایل‌های سراسری لود می‌شود تا روی قاعده‌های قدیمی .site-footer بنشیند --}}
     <link rel="stylesheet" href="{{ asset('assets/Css/footer-v3.css') }}" />

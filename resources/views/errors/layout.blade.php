@@ -21,7 +21,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     {{-- صفحه‌ی خطا نباید در نتایج گوگل بیاید --}}
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/png" href="{{ asset('assets/assets/photo/mark-perfume-favicon.png') }}" />
+    <link rel="icon" href="{{ \App\Support\SiteLogo::url() }}" />
     <link rel="stylesheet" href="{{ asset('assets/main.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/Css/errors-v2.css') }}" />
     {{-- استاندارد فونت و دکمه‌ها (آخر از همه) --}}

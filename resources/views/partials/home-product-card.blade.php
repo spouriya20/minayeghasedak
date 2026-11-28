@@ -7,8 +7,6 @@
     // «جدید»: اثری که در ۱۴ روز اخیر ثبت شده (فقط اگر موجود و بدون تخفیف باشد؛ برچسب تخفیف اولویت دارد)
     $cardIsNew = ! $cardOutOfStock && ! $cardOnSale && $product->created_at && $product->created_at->gt(now()->subDays(14));
 
-    // مبلغی که مشتری با تخفیف صرفه‌جویی می‌کند (فقط نمایشی)
-    $cardSaved = $cardOnSale ? max(0, (int) $product->price - (int) $product->final_price) : 0;
 @endphp
  
 <a class="hm-card {{ $cardOnSale ? 'is-sale' : '' }}" href="{{ route('product-detail', $product->slug) }}">
@@ -36,9 +34,6 @@
             @if ($cardOnSale)
                 <p class="hm-card-oldrow">
                     <del class="hm-card-old">{{ number_format($product->price) }}</del>
-                    @if ($cardSaved > 0)
-                        <span class="hm-card-save">{{ number_format($cardSaved) }} تومان تخفیف</span>
-                    @endif
                 </p>
             @endif
 

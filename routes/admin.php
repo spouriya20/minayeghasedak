@@ -142,8 +142,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 // تنظیمات فاکتور (نام فروشنده، کد اقتصادی، یادداشت‌ها و ...)
                 Route::get('/invoice', [\App\Http\Controllers\Admin\InvoiceSettingsController::class, 'edit'])->name('invoice');
                 Route::post('/invoice', [\App\Http\Controllers\Admin\InvoiceSettingsController::class, 'update'])->name('invoice.update');
-
-                Route::view('/locations', 'admin.apps.app-ecommerce-settings-locations')->name('locations');
             });
         });
 

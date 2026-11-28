@@ -89,12 +89,6 @@
             <span class="align-middle">ارسال و تحویل</span>
           </a>
         </li>
-        <li class="nav-item mb-1">
-          <a class="nav-link" href="{{ route('admin.ecommerce.settings.locations') }}">
-            <i class="mdi mdi-map-marker-outline me-2"></i>
-            <span class="align-middle">مکان‌ها</span>
-          </a>
-        </li>
         <li class="nav-item">
           <a class="nav-link" href="{{ route('admin.ecommerce.settings.notifications') }}">
             <i class="mdi mdi-bell-outline me-2"></i>

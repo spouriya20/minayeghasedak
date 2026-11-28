@@ -1,7 +1,7 @@
 {{--
     منوی کناری مشترک همه‌ی صفحه‌های «تنظیمات».
     استفاده:  @include('admin.apps.partials.settings-nav', ['active' => 'shipping'])
-    کلیدهای active: details, shipping, checkout, payments, invoice, notifications, locations, about, contact, rule, footer
+    کلیدهای active: details, shipping, checkout, payments, invoice, notifications, about, contact, rule, footer
 --}}
 @php
     $settingsGroups = [
@@ -12,7 +12,6 @@
             'payments'      => ['پرداخت‌ها', 'mdi-credit-card-outline', 'admin.ecommerce.settings.payments'],
             'invoice'       => ['فاکتور', 'mdi-file-document-edit-outline', 'admin.ecommerce.settings.invoice'],
             'notifications' => ['اعلان‌ها و پیامک', 'mdi-bell-outline', 'admin.ecommerce.settings.notifications'],
-            'locations'     => ['مکان‌ها', 'mdi-map-marker-outline', 'admin.ecommerce.settings.locations'],
         ],
         'محتوای سایت' => [
             'about'   => ['صفحه‌ی درباره ما', 'mdi-information-outline', 'admin.ecommerce.settings.about'],

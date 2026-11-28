@@ -105,9 +105,13 @@
       var html = '<div class="mq-search-label"><span>جستجوهای اخیر</span>' +
         '<button type="button" class="mq-search-clear" data-clear-recent>پاک کردن</button></div>';
 
+      // هر جستجوی اخیر یک دکمه‌ی حذف (×) مخصوص خودش دارد؛ دکمه بیرون از لینک است تا HTML درست بماند
       recent.forEach(function (q) {
-        html += '<a class="mq-search-item mq-search-recent" role="option" href="' + esc(shopUrl(q)) + '">' +
-          '<i class="ri-history-line"></i><span class="mq-search-text"><strong>' + esc(q) + '</strong></span></a>';
+        html += '<div class="mq-search-row">' +
+          '<a class="mq-search-item mq-search-recent" role="option" href="' + esc(shopUrl(q)) + '">' +
+          '<i class="ri-history-line"></i><span class="mq-search-text"><strong>' + esc(q) + '</strong></span></a>' +
+          '<button type="button" class="mq-search-remove" data-remove-recent="' + esc(q) + '" aria-label="حذف «' + esc(q) + '» از جستجوهای اخیر">' +
+          '<i class="ri-close-line"></i></button></div>';
       });
 
       setHtml(html, true);
@@ -226,6 +230,14 @@
         return;
       }
 
+      // Delete: جستجوی اخیرِ انتخاب‌شده با فلش‌ها حذف می‌شود
+      if (e.key === 'Delete' && items[active] && items[active].classList.contains('mq-search-recent')) {
+        e.preventDefault();
+        var label = items[active].querySelector('strong');
+        if (label) removeRecent(label.textContent);
+        return;
+      }
+
       if (e.key === 'Enter' && active >= 0 && items[active]) {
         e.preventDefault();
         var href = items[active].getAttribute('href');
@@ -245,7 +257,20 @@
       rememberQuery(q);
     });
 
+    function removeRecent(q) {
+      writeRecent(readRecent().filter(function (x) { return x !== q; }));
+      renderRecent();
+      input.focus();
+    }
+
     list.addEventListener('click', function (e) {
+      var removeBtn = e.target.closest && e.target.closest('[data-remove-recent]');
+      if (removeBtn) {
+        e.preventDefault();
+        removeRecent(removeBtn.getAttribute('data-remove-recent'));
+        return;
+      }
+
       if (e.target.closest && e.target.closest('[data-clear-recent]')) {
         writeRecent([]);
         renderRecent();
