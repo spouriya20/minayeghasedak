@@ -411,7 +411,7 @@
             <form class="mq-search-form" id="mq-search-form" method="GET" action="{{ route('shop') }}" role="search" autocomplete="off">
                 <i class="ri-search-2-line mq-search-ic" aria-hidden="true"></i>
                 <input type="search" name="q" id="open-search-drop" class="mq-search-input" maxlength="60"
-                       placeholder="جستجوی اثر... مثلاً «آیینه»" aria-label="جستجوی اثر" aria-controls="search-drop-results"
+                       placeholder="جستجوی اثر..." aria-label="جستجوی اثر" aria-controls="search-drop-results"
                        aria-autocomplete="list" aria-expanded="false" role="combobox" enterkeyhint="search">
                 <button type="submit" class="mq-search-submit">جستجو</button>
                 <button type="button" class="mq-search-close" id="mq-search-close" aria-label="بستن جستجو"><i class="ri-close-line"></i></button>
