@@ -74,6 +74,22 @@
           ]
         },
         {
+          "name": "باکس‌های هدیه",
+          "slug": "admin.ecommerce.gift-box",
+          "submenu": [
+            {
+              "url": "admin/ecommerce/gift-box/list",
+              "name": "لیست باکس‌ها",
+              "slug": "admin.ecommerce.gift-box.list"
+            },
+            {
+              "url": "admin/ecommerce/gift-box/add",
+              "name": "ساخت باکس جدید",
+              "slug": "admin.ecommerce.gift-box.create"
+            }
+          ]
+        },
+        {
           "name": "مشتریان",
           "slug": "admin.ecommerce.customer",
           "submenu": [
@@ -116,7 +132,8 @@
             {
               "url": "admin/ecommerce/poster",
               "name": "پوسترها",
-              "slug": "admin.ecommerce.poster" }
+              "slug": "admin.ecommerce.poster"
+            }
           ]
         },
         {
@@ -153,7 +170,6 @@
               "name": "اعلان‌ها و پیامک",
               "slug": "admin.ecommerce.settings.notifications"
             },
-            
             {
               "url": "admin/ecommerce/settings/about",
               "name": "صفحه درباره ما",
@@ -174,9 +190,11 @@
               "name": "فوتر سایت",
               "slug": "admin.ecommerce.settings.footer"
             },
-            { "url": "admin/ecommerce/settings/map",
-            "name": "موقعیت روی نقشه",
-            "slug": "admin.ecommerce.settings.map" }
+            {
+              "url": "admin/ecommerce/settings/map",
+              "name": "موقعیت روی نقشه",
+              "slug": "admin.ecommerce.settings.map"
+            }
           ]
         }
       ]

@@ -304,9 +304,11 @@ abstract class BnplDriver implements PaymentDriver
         foreach ($order->items as $item) {
             $items[] = [
                 'id'       => $item->product_id,
-                'name'     => $item->product_name ?: ($item->product ? $item->product->name : 'محصول'),
+                'name'     => ($item->product_name ?: ($item->product ? $item->product->name : 'محصول'))
+                    . ($item->has_gift_box ? ' (با باکس هدیه: ' . $item->gift_box_name . ')' : ''),
                 'quantity' => (int) $item->quantity,
-                'price'    => (int) $item->price,
+                // قیمت باکس هم جزو مبلغ پرداختی است؛ مجموع اقلام باید دقیقاً با مبلغ سفارش یکی باشد
+                'price'    => (int) $item->unit_total,
             ];
         }
 

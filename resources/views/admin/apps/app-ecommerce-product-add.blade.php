@@ -276,6 +276,106 @@
         </div>
       </div>
  
+      @php
+        $isEdit  = (bool) $product;
+        $curType = old('product_type', $productType ?? 'shop');
+      @endphp
+      <div class="card mb-4" id="gift-card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">نوع محصول و باکس هدیه</h5>
+        </div>
+        <div class="card-body">
+          <input type="hidden" name="gift_form" value="1">
+
+          @if ($isEdit)
+            {{-- نوع محصول بعد از ساخت عوض نمی‌شود: محصول فروشگاه به صفحه‌ی هدیه نمی‌آید و برعکس --}}
+            <input type="hidden" name="product_type" value="{{ $curType }}">
+            <div class="alert {{ $curType === 'gift' ? 'alert-warning' : 'alert-secondary' }} small mb-3">
+              @if ($curType === 'gift')
+                <b>محصول هدیه</b> — از اول همراه باکس خودش فروخته می‌شود و فقط در صفحه‌ی «هدیه» است.
+              @else
+                <b>محصول فروشگاه</b> — در فروشگاه نمایش داده می‌شود و (اگر بخواهید) مشتری می‌تواند برایش باکس هدیه انتخاب کند.
+              @endif
+              نوع محصول بعد از ساخت قابل تغییر نیست.
+            </div>
+          @else
+            <p class="small fw-medium mb-2">این محصول از چه نوعی است؟</p>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="radio" name="product_type" id="ptype-shop" value="shop" @checked($curType !== 'gift')>
+              <label class="form-check-label" for="ptype-shop"><b>محصول فروشگاه</b> — در فروشگاه نمایش داده می‌شود؛ باکس هدیه‌اش را مشتری انتخاب می‌کند.</label>
+            </div>
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="radio" name="product_type" id="ptype-gift" value="gift" @checked($curType === 'gift')>
+              <label class="form-check-label" for="ptype-gift"><b>محصول هدیه</b> — یک محصول جدید که از اول همراه باکس فروخته می‌شود و در صفحه‌ی «هدیه» است (قیمت آن را با باکس حساب کنید).</label>
+            </div>
+          @endif
+
+          {{-- محصول هدیه --}}
+          <div id="gift-type-gift" @if ($curType !== 'gift') style="display:none" @endif>
+            <div class="form-check form-switch mb-1">
+              <input class="form-check-input" type="checkbox" role="switch" id="show_in_shop" name="show_in_shop" value="1"
+                     @checked(old('gift_form') ? old('show_in_shop') : ($isEdit ? ($product->show_in_shop ?? false) : false))>
+              <label class="form-check-label" for="show_in_shop">در فروشگاه هم نمایش داده شود</label>
+            </div>
+            <p class="text-muted small mb-0">اگر خاموش باشد، این محصول فقط در صفحه‌ی «هدیه» دیده می‌شود. باکس برای این محصول جداگانه انتخاب یا فروخته نمی‌شود.</p>
+          </div>
+
+          {{-- محصول فروشگاه --}}
+          <div id="gift-type-shop" @if ($curType === 'gift') style="display:none" @endif>
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" role="switch" id="gift_boxes_enabled" name="gift_boxes_enabled" value="1"
+                     @checked(old('gift_form') ? old('gift_boxes_enabled') : ($isEdit ? ($product->gift_boxes_enabled ?? true) : true))>
+              <label class="form-check-label" for="gift_boxes_enabled">مشتری بتواند برای این محصول باکس هدیه انتخاب کند</label>
+            </div>
+
+            @if ($giftBoxes->isEmpty())
+              <div class="alert alert-warning small mb-0">
+                هنوز باکسی نساخته‌اید. <a href="{{ route('admin.ecommerce.gift-box.create') }}" target="_blank" rel="noopener">ساخت باکس جدید</a>
+              </div>
+            @else
+              <p class="small fw-medium mb-2">باکس‌های در دسترس برای این محصول</p>
+              @foreach ($giftBoxes as $gb)
+                @php
+                  $attached = $attachedBoxes->get($gb->id);
+                  $oldRow   = old('gift_boxes.' . $gb->id);
+                  $isOn     = old('gift_form') ? ! empty($oldRow['enabled']) : (bool) $attached;
+                  $override = old('gift_form') ? ($oldRow['price'] ?? '') : ($attached ? $attached->pivot->price_override : '');
+                @endphp
+                <div class="border rounded p-2 mb-2">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="gift-box-{{ $gb->id }}" name="gift_boxes[{{ $gb->id }}][enabled]" value="1" @checked($isOn)>
+                    <label class="form-check-label" for="gift-box-{{ $gb->id }}">
+                      {{ $gb->name }}
+                      <small class="text-muted">— {{ $gb->price > 0 ? number_format($gb->price) . ' تومان' : 'رایگان' }}</small>
+                      @unless ($gb->is_active)<span class="badge bg-label-secondary ms-1">غیرفعال</span>@endunless
+                    </label>
+                  </div>
+                  <input type="text" inputmode="numeric" class="form-control form-control-sm mt-2" name="gift_boxes[{{ $gb->id }}][price]"
+                         value="{{ $override }}" placeholder="قیمت اختصاصی برای این محصول (خالی = {{ number_format($gb->price) }} تومان)">
+                </div>
+              @endforeach
+            @endif
+          </div>
+        </div>
+      </div>
+
+      @unless ($isEdit)
+        <script>
+          (function () {
+            var gift = document.getElementById('gift-type-gift');
+            var shop = document.getElementById('gift-type-shop');
+            function sync() {
+              var isGift = document.getElementById('ptype-gift').checked;
+              gift.style.display = isGift ? '' : 'none';
+              shop.style.display = isGift ? 'none' : '';
+            }
+            document.getElementById('ptype-shop').addEventListener('change', sync);
+            document.getElementById('ptype-gift').addEventListener('change', sync);
+            sync();
+          })();
+        </script>
+      @endunless
+
       <div class="card mb-4">
         <div class="card-header">
           <h5 class="card-title mb-0">دسته‌بندی و وضعیت</h5>

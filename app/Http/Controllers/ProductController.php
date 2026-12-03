@@ -25,7 +25,7 @@ class ProductController extends Controller
                 $q->orderBy('order');
             },
             'category.parent',
-        ])->where('status', 'active');
+        ])->where('status', 'active')->inShop();
  
         // اگه کاربر یک یا چند دسته‌بندی رو انتخاب کرده بود، محصولات همون‌ها
         // (و همه‌ی زیردسته‌هاشون) رو فیلتر کن
@@ -94,6 +94,7 @@ class ProductController extends Controller
                 'category.parent',
             ])
             ->where('status', 'active')
+            ->inShop()
             ->whereIn('category_id', $descendantIds);
  
         // فیلتر قیمت (price_min / price_max): ارقام فارسی و کاما هم قبول می‌شه
@@ -200,7 +201,7 @@ class ProductController extends Controller
         return Cache::remember('shop.price_bounds', now()->addMinutes(10), function () {
             $finalPrice = Product::finalPriceSql();
  
-            $row = Product::where('status', 'active')
+            $row = Product::where('status', 'active')->inShop()
                 ->selectRaw("MIN({$finalPrice}) as min_price, MAX({$finalPrice}) as max_price")
                 ->first();
  
@@ -264,9 +265,13 @@ class ProductController extends Controller
             'category.parent',
         ];
  
+        // مرتبط‌ها هم‌بخش خودِ محصول‌اند: برای محصول هدیه، محصولات هدیه‌ی دیگر؛ برای محصول فروشگاه، محصولات فروشگاه
+        $sameSection = fn ($q) => $product->is_gift ? $q->gift() : $q->inShop();
+
         $relatedProducts = Product::where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->where('status', 'active')
+            ->tap($sameSection)
             ->with($relatedWith)
             ->latest()
             ->take($relatedLimit)
@@ -280,6 +285,7 @@ class ProductController extends Controller
  
             $more = Product::whereIn('category_id', $this->getDescendantCategoryIds([$root->id]))
                 ->where('status', 'active')
+                ->tap($sameSection)
                 ->whereNotIn('id', $excludeIds)
                 ->with($relatedWith)
                 ->latest()
@@ -289,7 +295,11 @@ class ProductController extends Controller
             $relatedProducts = $relatedProducts->concat($more);
         }
  
-        return view('product-detail', compact('product', 'relatedProducts'));
+        // باکس‌های هدیه‌ی معتبر همین محصول (فقط داده‌ی نمایشی؛ قیمت نهایی را همیشه سرور در سبد حساب می‌کند)
+        $giftBoxes = $product->quantity > 0 ? app(\App\Services\GiftBoxService::class)->optionsPayload($product) : [];
+        $giftText  = \App\Support\GiftSettings::all();
+
+        return view('product-detail', compact('product', 'relatedProducts', 'giftBoxes', 'giftText'));
     }
  
     /**

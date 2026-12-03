@@ -67,8 +67,9 @@ document.addEventListener('DOMContentLoaded', function () {
         '<div class="mq-cart-info">' +
           (l.category ? '<p class="mq-cart-cat">' + esc(l.category) + '</p>' : '') +
           '<a class="mq-cart-name" href="' + esc(l.url) + '">' + esc(l.name) + '</a>' +
+          (l.box_id ? '<p class="mq-cart-box"><i class="ri-gift-2-line"></i><span>باکس هدیه: ' + esc(l.box_name) + '</span><b>' + fmt(l.box_price) + ' تومان</b></p>' : '') +
           '<div class="mq-cart-unit">' +
-            '<span class="mq-unit-label">قیمت هر عدد</span>' +
+            '<span class="mq-unit-label">' + (l.box_id ? 'قیمت هر عدد با باکس' : 'قیمت هر عدد') + '</span>' +
             '<span class="mq-unit-prices">' +
               (sale ? '<del class="mq-old-price">' + fmt(l.old_price) + '</del>' : '') +
               '<span class="mq-now-price">' + fmt(l.price) + ' <small>تومان</small></span>' +

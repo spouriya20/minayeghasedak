@@ -37,6 +37,8 @@ class CartController extends Controller
         $data = $request->validate([
             'product_id' => ['required', 'integer', 'min:1'],
             'quantity'   => ['nullable', 'integer', 'min:1', 'max:' . $this->cart->maxPerItem()],
+            // باکس هدیه (اختیاری): فقط شناسه از مرورگر می‌آید؛ اعتبار و قیمتش سمت سرور بررسی می‌شود
+            'gift_box_id' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $product = Product::find($data['product_id']);
@@ -45,25 +47,38 @@ class CartController extends Controller
             return response()->json($this->payload(false, 'این اثر پیدا نشد.'), 404);
         }
 
-        $result = $this->cart->add($product, (int) ($data['quantity'] ?? 1));
+        $result = $this->cart->add($product, (int) ($data['quantity'] ?? 1), isset($data['gift_box_id']) ? (int) $data['gift_box_id'] : null);
 
         return response()->json($this->payload($result['ok'], $result['message']), $result['ok'] ? 200 : 422);
     }
 
-    public function update(Request $request, Product $product): JsonResponse
+    /** تغییر تعداد یک «ردیف سبد» (محصول + باکس)؛ فقط ردیف‌های سبدِ خودِ مشتری پیدا می‌شوند */
+    public function update(Request $request, int $item): JsonResponse
     {
         $data = $request->validate([
             'quantity' => ['required', 'integer', 'min:0', 'max:' . $this->cart->maxPerItem()],
         ]);
 
-        $result = $this->cart->setQuantity($product, (int) $data['quantity']);
+        $line = $this->cart->findItem($item);
+
+        if (! $line) {
+            return response()->json($this->payload(false, 'این ردیف در سبد خرید شما نیست.'), 404);
+        }
+
+        $result = $this->cart->setQuantity($line, (int) $data['quantity']);
 
         return response()->json($this->payload($result['ok'], $result['message']), $result['ok'] ? 200 : 422);
     }
 
-    public function destroy(Product $product): JsonResponse
+    public function destroy(int $item): JsonResponse
     {
-        $result = $this->cart->remove($product);
+        $line = $this->cart->findItem($item);
+
+        if (! $line) {
+            return response()->json($this->payload(true, 'از سبد خرید حذف شد.'));
+        }
+
+        $result = $this->cart->remove($line);
 
         return response()->json($this->payload($result['ok'], $result['message']));
     }

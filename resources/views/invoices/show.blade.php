@@ -152,6 +152,16 @@
                     </td>
                     <td class="num"><span class="amt"><span class="n">{{ number_format($item->price * $item->quantity) }}</span> <span class="c">تومان</span></span></td>
                 </tr>
+                @if ($item->has_gift_box)
+                    {{-- باکس هدیه همراه همین محصول؛ ردیف جدا تا مبلغ‌ها روی فاکتور شفاف باشد --}}
+                    <tr>
+                        <td></td>
+                        <td>باکس هدیه: {{ $item->gift_box_name }} <small>همراه «{{ $item->product_name ?: ($item->product ? $item->product->name : 'محصول') }}»</small></td>
+                        <td class="num">{{ $item->quantity }}</td>
+                        <td class="num"><span class="amt"><span class="n">{{ number_format($item->gift_box_price) }}</span> <span class="c">تومان</span></span></td>
+                        <td class="num"><span class="amt"><span class="n">{{ number_format($item->gift_box_price * $item->quantity) }}</span> <span class="c">تومان</span></span></td>
+                    </tr>
+                @endif
             @endforeach
         </tbody>
     </table>

@@ -1,9 +1,23 @@
 @extends('layouts.app')
  
-@section('title', 'مینای قاصدک | ' . ($activeCategory->name ?? 'فروشگاه'))
+@php
+  // صفحه‌ی هدیه (/gift) از همین ویو استفاده می‌کند؛ کنترلرش giftPage/giftText/shopUrl را می‌فرستد
+  $giftPage = $giftPage ?? false;
+  $giftText = $giftText ?? [];
+  $shopUrl  = $shopUrl ?? route('shop');
+@endphp
+@section('title', $giftPage ? ($giftText['meta_title'] ?? 'هدیه | مینای قاصدک') : 'مینای قاصدک | ' . ($activeCategory->name ?? 'فروشگاه'))
  
 @section('styles')
   <link rel="stylesheet" href="{{ asset('assets/Css/shop-v2.css') }}" />
+  @if ($giftPage)
+    <meta name="description" content="{{ $giftText['meta_description'] ?? '' }}">
+    <link rel="canonical" href="{{ route('gift') }}">
+    <meta property="og:title" content="{{ $giftText['meta_title'] ?? '' }}">
+    <meta property="og:description" content="{{ $giftText['meta_description'] ?? '' }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ route('gift') }}">
+  @endif
 @endsection
  
 @section('content')
@@ -14,9 +28,15 @@
     <div class="shop-hero">
       <div class="shop-hero-inner">
         <div class="shop-heading">
-          <p class="shop-heading-eyebrow">به زیبایی گل، به ظرافت قاصدک</p>
-          <h1 class="shop-heading-title">فروشگاه <span>مینای قاصدک</span></h1>
-          <p class="shop-heading-subtitle">مجموعه‌ای از صنایع دستی میناکاری و فیروزه‌کوبی</p>
+          @if ($giftPage)
+            <p class="shop-heading-eyebrow">{{ $giftText['eyebrow'] }}</p>
+            <h1 class="shop-heading-title">{{ $giftText['title'] }}</h1>
+            <p class="shop-heading-subtitle">{{ $giftText['subtitle'] }}</p>
+          @else
+            <p class="shop-heading-eyebrow">به زیبایی گل، به ظرافت قاصدک</p>
+            <h1 class="shop-heading-title">فروشگاه <span>مینای قاصدک</span></h1>
+            <p class="shop-heading-subtitle">مجموعه‌ای از صنایع دستی میناکاری و فیروزه‌کوبی</p>
+          @endif
           @if (!empty($searchTerm))
             <p class="shop-search-note-v2">نتیجه جستجو برای: «{{ $searchTerm }}»</p>
           @endif
@@ -25,7 +45,11 @@
         <div class="shop-breadcrumb-v2">
           <a href="{{ route('home') }}">خانه</a>
           /
-          <a href="{{ route('shop') }}">فروشگاه</a>
+          @if ($giftPage)
+            <span>{{ $giftText['nav_label'] }}</span>
+          @else
+            <a href="{{ route('shop') }}">فروشگاه</a>
+          @endif
           @isset($activeCategory)
             / <span>{{ $activeCategory->name }}</span>
           @endisset
@@ -33,7 +57,11 @@
       </div>
     </div>
  
-    <form method="GET" action="{{ route('shop') }}" class="shop-layout-v2">
+    @if ($giftPage && filled($giftText['intro'] ?? ''))
+      <p class="shop-gift-intro">{{ $giftText['intro'] }}</p>
+    @endif
+
+    <form method="GET" action="{{ $shopUrl }}" class="shop-layout-v2">
  
       {{-- اگه کاربر داره جستجو می‌کنه، عبارت جستجو باید موقع تغییر فیلتر از
            بین نره؛ چون این فرم چک‌باکس‌های دسته‌بندی رو GET می‌کنه --}}
@@ -96,7 +124,7 @@
         <!-- نوار چیپ سریع (فقط موبایل): ردیف دسته‌های اصلی + ردیف زیردسته‌ی قابل بازشدن -->
         <div class="shop-quick-filter">
           <div class="shop-quick-filter-level1">
-            <a href="{{ route('shop') }}" class="sqf-chip {{ $isAllActiveMobile ? 'is-selected' : '' }}">
+            <a href="{{ $shopUrl }}" class="sqf-chip {{ $isAllActiveMobile ? 'is-selected' : '' }}">
               مشاهده همه
             </a>
  
@@ -171,10 +199,12 @@
              data-next-page="{{ $products->currentPage() + 1 }}"
              data-has-more="{{ $products->hasMorePages() ? '1' : '0' }}">
           @forelse ($products as $product)
-            @include('partials.shop-product-card', ['product' => $product, 'imgIndex' => $loop->index])
+            @include('partials.shop-product-card', ['product' => $product, 'imgIndex' => $loop->index, 'giftCards' => $giftPage, 'giftBadge' => $giftText['card_badge'] ?? null])
           @empty
             <p class="shop-empty-state">
-              @if (($priceMin ?? null) !== null || ($priceMax ?? null) !== null)
+              @if ($giftPage && ! request()->hasAny(['categories', 'q', 'price_min', 'price_max']))
+                {{ $giftText['empty_text'] }}
+              @elseif (($priceMin ?? null) !== null || ($priceMax ?? null) !== null)
                 محصولی در این بازه‌ی قیمت پیدا نشد. بازه را کمی بازتر کنید.
               @else
                 محصولی با این فیلتر پیدا نشد.

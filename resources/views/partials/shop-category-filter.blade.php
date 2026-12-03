@@ -14,7 +14,7 @@
     $isAllActive = empty(request('categories')) && empty($activeCategory ?? null);
 @endphp
  
-<a href="{{ route('shop') }}" class="shop-view-all-link {{ $isAllActive ? 'is-active' : '' }}">
+<a href="{{ $shopUrl ?? route('shop') }}" class="shop-view-all-link {{ $isAllActive ? 'is-active' : '' }}">
     <i class="ri-apps-line"></i>
     مشاهده همه محصولات
 </a>

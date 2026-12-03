@@ -31,7 +31,7 @@ class SearchController extends Controller
             return response()->json(['results' => [], 'total' => 0]);
         }
 
-        $base = SearchText::apply(Product::query()->where('status', 'active'), $query);
+        $base = SearchText::apply(Product::query()->where('status', 'active')->inShop(), $query);
 
         $total = (clone $base)->count();
 

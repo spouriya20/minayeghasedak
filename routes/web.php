@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
  
 Route::get('/shop', [ProductController::class, 'index'])->name('shop');
+Route::get('/gift', [\App\Http\Controllers\GiftController::class, 'index'])->name('gift');
 Route::get('/category/{category:slug}', [ProductController::class, 'byCategory'])->name('category.show');
  
 Route::get('/product/{product:slug}', [ProductController::class, 'show'])->name('product-detail');
@@ -80,8 +81,8 @@ Route::get('/rule', function () {
 Route::get('/cart', [CartController::class, 'index'])->name('cart');
 Route::get('/cart/summary', [CartController::class, 'summary'])->name('cart.summary');
 Route::post('/cart/items', [CartController::class, 'add'])->middleware('throttle:60,1')->name('cart.add');
-Route::patch('/cart/items/{product}', [CartController::class, 'update'])->middleware('throttle:90,1')->name('cart.update');
-Route::delete('/cart/items/{product}', [CartController::class, 'destroy'])->middleware('throttle:90,1')->name('cart.remove');
+Route::patch('/cart/items/{item}', [CartController::class, 'update'])->whereNumber('item')->middleware('throttle:90,1')->name('cart.update');
+Route::delete('/cart/items/{item}', [CartController::class, 'destroy'])->whereNumber('item')->middleware('throttle:90,1')->name('cart.remove');
  
 /*
 |--------------------------------------------------------------------------

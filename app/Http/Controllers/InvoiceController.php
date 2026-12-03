@@ -51,7 +51,7 @@ class InvoiceController extends Controller
         $subtotal = 0;
         $saleSavings = 0; // سود مشتری از تخفیف خودِ محصولات (قیمت اصلی منهای قیمت پرداخت‌شده)
         foreach ($order->items as $item) {
-            $subtotal += (int) $item->price * (int) $item->quantity;
+            $subtotal += (int) $item->line_total; // محصول + باکس هدیه
 
             if ($item->original_price && (int) $item->original_price > (int) $item->price) {
                 $saleSavings += ((int) $item->original_price - (int) $item->price) * (int) $item->quantity;

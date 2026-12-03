@@ -60,8 +60,11 @@
             <span class="shop-product-card-badge">ناموجود</span>
         @elseif ($isOnSale)
             <span class="shop-product-card-badge is-sale"><b>{{ $product->discount_percent }}٪</b><span>تخفیف</span></span>
-        @elseif ($isNew)
-            <span class="shop-product-card-badge is-new">جدید</span>
+        @endif
+
+        {{-- فقط در صفحه‌ی هدیه: نشان کوچک «مناسب هدیه» روبه‌روی برچسب‌های دیگر --}}
+        @if (! empty($giftCards))
+            <span class="shop-gift-ribbon"><i class="ri-gift-2-line" aria-hidden="true"></i>{{ $giftBadge ?? 'مناسب هدیه' }}</span>
         @endif
  
     </div>

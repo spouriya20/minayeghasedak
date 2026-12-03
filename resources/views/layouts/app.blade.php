@@ -1,3 +1,7 @@
+@php
+    // لینک «هدیه» در منو فقط وقتی صفحه‌ی هدیه در پنل ادمین فعال باشد نشان داده می‌شود
+    $giftNavLabel = \App\Support\GiftSettings::pageEnabled() ? \App\Support\GiftSettings::get('nav_label') : null;
+@endphp
 <!DOCTYPE html>
 <html dir="rtl" lang="fa">
  
@@ -21,6 +25,7 @@
     <link rel="stylesheet" href="{{ asset('assets/Css/footer-v3.css') }}" />
     {{-- سبد خرید، تسویه‌حساب و پیام‌های شناور --}}
     <link rel="stylesheet" href="{{ asset('assets/Css/cart-v2.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/Css/gift-v2.css') }}" />
     {{-- استاندارد فونت و دکمه‌ها + پنل جستجو + کلیدهای صفحه‌کلید (آخر از همه تا روی بقیه بنشیند) --}}
     <link rel="stylesheet" href="{{ asset('assets/Css/ui-standard.css') }}" />
     @yield('styles')
@@ -128,7 +133,7 @@
                 <!-- ناوبری مرکزی -->
                 <ul class="site-nav">
                     <li>
-                        <a href="{{ route('home') }}" class="site-nav-link is-active">خانه</a>
+                        <a href="{{ route('home') }}" class="site-nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}">خانه</a>
                     </li>
                     <li class="site-nav-categories">
                         {{-- دکمه (نه span): با Tab فوکوس می‌گیرد، با Enter/فلش پایین باز می‌شود --}}
@@ -154,19 +159,24 @@
                         </div>
                     </li>
                     <li>
-                        <a href="{{ route('shop') }}" class="site-nav-link">فروشگاه</a>
+                        <a href="{{ route('shop') }}" class="site-nav-link {{ request()->routeIs('shop', 'category.show', 'product-detail') ? 'is-active' : '' }}">فروشگاه</a>
+                    </li>
+                    @if ($giftNavLabel)
+                    <li>
+                        <a href="{{ route('gift') }}" class="site-nav-link {{ request()->routeIs('gift') ? 'is-active' : '' }}">{{ $giftNavLabel }}</a>
+                    </li>
+                    @endif
+                    <li>
+                        <a href="{{ route('blogs') }}" class="site-nav-link {{ request()->routeIs('blogs', 'blog-detail') ? 'is-active' : '' }}">مقالات</a>
                     </li>
                     <li>
-                        <a href="{{ route('blogs') }}" class="site-nav-link">مقالات</a>
+                        <a href="{{ route('rule') }}" class="site-nav-link {{ request()->routeIs('rule') ? 'is-active' : '' }}">قوانین خرید</a>
                     </li>
                     <li>
-                        <a href="{{ route('rule') }}" class="site-nav-link">قوانین خرید</a>
+                        <a href="{{ route('contactus') }}" class="site-nav-link {{ request()->routeIs('contactus') ? 'is-active' : '' }}">تماس با ما</a>
                     </li>
                     <li>
-                        <a href="{{ route('contactus') }}" class="site-nav-link">تماس با ما</a>
-                    </li>
-                    <li>
-                        <a href="{{ route('aboutus') }}" class="site-nav-link">درباره ما</a>
+                        <a href="{{ route('aboutus') }}" class="site-nav-link {{ request()->routeIs('aboutus') ? 'is-active' : '' }}">درباره ما</a>
                     </li>
                 </ul>
  
@@ -331,6 +341,9 @@
  
                 <a href="{{ route('home') }}" class="mobile-nav-link">خانه</a>
                 <a href="{{ route('shop') }}" class="mobile-nav-link">فروشگاه</a>
+                @if ($giftNavLabel)
+                    <a href="{{ route('gift') }}" class="mobile-nav-link">{{ $giftNavLabel }}</a>
+                @endif
  
                 @foreach ($menuCategories as $topCategory)
                     <button type="button" class="mobile-nav-accordion-btn" data-target="mobile-cat-{{ $topCategory->id }}">
@@ -490,6 +503,9 @@
                 <div class="mq-footer-links">
                     <a class="mq-footer-link" href="{{ route('home') }}">خانه</a>
                     <a class="mq-footer-link" href="{{ route('shop') }}">فروشگاه</a>
+                    @if ($giftNavLabel)
+                        <a class="mq-footer-link" href="{{ route('gift') }}">{{ $giftNavLabel }}</a>
+                    @endif
                     <a class="mq-footer-link" href="{{ route('blogs') }}">مقالات</a>
                     <a class="mq-footer-link" href="{{ route('contactus') }}">تماس با ما</a>
                     <a class="mq-footer-link" href="{{ route('aboutus') }}">درباره ما</a>

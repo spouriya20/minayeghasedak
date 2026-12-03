@@ -28,7 +28,7 @@
     ];
     $statusInfo  = $statusLabels[$order->status] ?? ['title' => $order->status, 'class' => 'bg-label-secondary'];
     $paymentInfo = $paymentLabels[$order->payment_status] ?? ['title' => $order->payment_status, 'class' => 'bg-label-secondary'];
-    $subtotal    = $order->items->sum(fn($item) => $item->price * $item->quantity);
+    $subtotal    = $order->items->sum(fn($item) => $item->line_total);
     $isPaid      = $order->payment_status === 'paid';
 @endphp
  
@@ -98,12 +98,17 @@
                     @if($image)
                       <img src="{{ $image->url }}" class="rounded-2 me-3" style="width:40px;height:40px;object-fit:cover;">
                     @endif
-                    <span>{{ $item->product_name ?: ($item->product->name ?? 'محصول حذف‌شده') }}</span>
+                    <span>
+                      {{ $item->product_name ?: ($item->product->name ?? 'محصول حذف‌شده') }}
+                      @if ($item->has_gift_box)
+                        <small class="d-block text-muted"><i class="mdi mdi-gift-outline"></i> باکس هدیه: {{ $item->gift_box_name }} ({{ number_format($item->gift_box_price) }} تومان)</small>
+                      @endif
+                    </span>
                   </div>
                 </td>
-                <td>{{ number_format($item->price) }} تومان</td>
+                <td>{{ number_format($item->unit_total) }} تومان</td>
                 <td>{{ $item->quantity }}</td>
-                <td>{{ number_format($item->price * $item->quantity) }} تومان</td>
+                <td>{{ number_format($item->line_total) }} تومان</td>
               </tr>
             @empty
               <tr>

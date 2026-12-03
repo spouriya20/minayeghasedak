@@ -263,7 +263,7 @@
                         </div>
                     </div>
 
-                    <h1 class="pd-title">{{ $product->name }}</h1>
+                    <h1 class="pd-title">{{ $product->name }}@if ($product->is_gift)<span class="pd-gift-tag"><i class="ri-gift-2-line" aria-hidden="true"></i> {{ $giftText['card_badge'] }}</span>@endif</h1>
 
                     <div class="pd-meta">
                         @if ($avgRating !== null)
@@ -290,12 +290,12 @@
                     <div class="pd-buy">
                         @if (! $isOutOfStock)
                             {{-- محصول ناموجود قیمت نداره (طبق تصمیم صریح: قیمت پاک بشه، نه فقط کم‌رنگ) --}}
-                            <p class="pd-price-label">قیمت اثر</p>
+                            <p class="pd-price-label" id="pd-price-label">قیمت اثر</p>
                             <p class="pd-price">
-                                <strong>{{ number_format($product->final_price) }}</strong>
+                                <strong id="pd-price-now" data-base="{{ (int) $product->final_price }}">{{ number_format($product->final_price) }}</strong>
                                 <span>تومان</span>
                                 @if ($product->is_on_sale)
-                                    <del class="pd-price-old">{{ number_format($product->price) }}</del>
+                                    <del class="pd-price-old" id="pd-price-old" data-base="{{ (int) round((float) $product->price) }}">{{ number_format($product->price) }}</del>
                                     <span class="pd-price-badge">{{ $product->discount_percent }}٪ تخفیف</span>
                                 @endif
                             </p>
@@ -306,6 +306,22 @@
                             <p class="pd-oos">این اثر در حال حاضر ناموجود است.</p>
                         @endif
  
+                        {{-- محصول هدیه: از اول همراه باکس خودش فروخته می‌شود (انتخاب باکس ندارد) --}}
+                        @if ($product->is_gift)
+                            <div class="pd-gift pd-gift-included">
+                                <div class="pd-gift-head">
+                                    <span class="pd-gift-ic" aria-hidden="true"><i class="ri-gift-2-line"></i></span>
+                                    <div>
+                                        <h3 class="pd-gift-title">{{ $giftText['included_title'] }}</h3>
+                                        <p class="pd-gift-help">{{ $giftText['included_note'] }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        @else
+                            {{-- باکس هدیه‌ی انتخابی (فقط برای محصولاتی که ادمین باکس برایشان فعال کرده) --}}
+                            @include('partials.gift-box-picker')
+                        @endif
+
                         <div class="pd-buy-row">
                             <button type="button" class="pd-cart-btn" id="pd-cart-btn" @disabled($isOutOfStock)>
                                 <i class="ri-shopping-bag-3-line"></i>
@@ -541,7 +557,7 @@
         <div class="pd-stickybar" id="pd-stickybar">
             <div class="pd-stickybar-price">
                 <span>قیمت اثر</span>
-                <strong>{{ number_format($product->final_price) }} <small>تومان</small></strong>
+                <strong><span id="pd-sticky-num">{{ number_format($product->final_price) }}</span> <small>تومان</small></strong>
             </div>
             <button type="button" class="pd-stickybar-btn" id="pd-stickybar-btn">
                 <i class="ri-shopping-bag-3-line"></i>
@@ -823,9 +839,10 @@
                     lines = [
                         'سلام، می‌خواهم این اثر را سفارش بدهم:',
                         '• ' + d.name,
-                        '• تعداد: ' + (qtyEl ? qtyEl.textContent.trim() : '1'),
-                        '• قیمت واحد: ' + Number(d.price).toLocaleString('en-US') + ' تومان'
+                        '• تعداد: ' + (qtyEl ? qtyEl.textContent.trim() : '1')
                     ];
+                    if (d.box) lines.push('• باکس هدیه: ' + d.box);
+                    lines.push('• قیمت واحد' + (d.box ? ' (با باکس)' : '') + ': ' + Number(d.price).toLocaleString('en-US') + ' تومان');
                 }
  
                 if (d.sku) lines.push('• کد: ' + d.sku);

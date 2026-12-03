@@ -15,7 +15,12 @@
   <ul class="po-items">
     @foreach ($order->items as $item)
       <li>
-        <span>{{ $item->product_name ?: ($item->product ? $item->product->name : 'محصول') }}</span>
+        <span>
+          {{ $item->product_name ?: ($item->product ? $item->product->name : 'محصول') }}
+          @if ($item->has_gift_box)
+            <small style="display:block;opacity:.75;margin-top:2px"><i class="ri-gift-2-line"></i> باکس هدیه: {{ $item->gift_box_name }}</small>
+          @endif
+        </span>
         <b>{{ $item->quantity }} عدد</b>
       </li>
     @endforeach

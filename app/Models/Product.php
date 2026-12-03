@@ -14,7 +14,13 @@ class Product extends Model
 
     protected $fillable = [
         'category_id', 'name', 'slug', 'description', 'price', 'sale_price', 'sale_ends_at',
-        'cost_price', 'quantity', 'sku', 'in_stock', 'status',
+        'cost_price', 'quantity', 'sku', 'in_stock', 'status', 'is_gift', 'gift_boxes_enabled', 'show_in_shop',
+    ];
+
+    protected $casts = [
+        'is_gift'            => 'boolean',
+        'gift_boxes_enabled' => 'boolean',
+        'show_in_shop'       => 'boolean',
     ];
 
     public function category()
@@ -35,6 +41,33 @@ class Product extends Model
     public function orderItems()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /** باکس‌های هدیه‌ای که ادمین به این محصول وصل کرده (فعال و غیرفعال؛ فیلتر در GiftBoxService) */
+    public function giftBoxes()
+    {
+        return $this->belongsToMany(GiftBox::class, 'gift_box_product')->withPivot('price_override');
+    }
+
+    /**
+     * «محصول هدیه»: یک محصول مستقل (عکس و قیمت خودش) که از اول همراه باکس فروخته می‌شود
+     * و در صفحه‌ی /gift نمایش داده می‌شود. باکس جداگانه ندارد.
+     */
+    public function scopeGift(Builder $query): Builder
+    {
+        return $query->where('is_gift', true);
+    }
+
+    /**
+     * محصولاتی که در فروشگاه (لیست، دسته، جستجو، صفحه‌ی اصلی، مرتبط‌ها) نمایش داده می‌شوند:
+     * همه‌ی محصولات عادی + محصولات هدیه‌ای که ادمین «نمایش در فروشگاه» را برایشان روشن کرده.
+     * (محصول عادی هرگز در صفحه‌ی هدیه نمایش داده نمی‌شود؛ آن طرف scopeGift است.)
+     */
+    public function scopeInShop(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->where('is_gift', false)->orWhere('show_in_shop', true);
+        });
     }
 
     public function attributes()

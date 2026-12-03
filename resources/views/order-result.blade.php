@@ -71,8 +71,8 @@
           <div class="mq-mini" style="max-height:none">
             @foreach ($order->items as $item)
               <div class="mq-mini-item" style="grid-template-columns: minmax(0,1fr) auto">
-                <p>{{ $item->product_name ?: 'محصول' }}<br><small>{{ $item->quantity }} عدد × {{ number_format($item->price) }} تومان</small></p>
-                <b>{{ number_format($item->price * $item->quantity) }}</b>
+                <p>{{ $item->product_name ?: 'محصول' }}<br><small>{{ $item->quantity }} عدد × {{ number_format($item->price) }} تومان</small>@if ($item->has_gift_box)<br><small><i class="ri-gift-2-line"></i> باکس هدیه: {{ $item->gift_box_name }} ({{ number_format($item->gift_box_price) }} تومان برای هر عدد)</small>@endif</p>
+                <b>{{ number_format($item->line_total) }}</b>
               </div>
             @endforeach
           </div>

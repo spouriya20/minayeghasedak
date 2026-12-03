@@ -68,7 +68,7 @@ class DashboardController extends Controller
         $totalProfit = OrderItem::query()
             ->join('orders', 'orders.id', '=', 'order_items.order_id')
             ->where('orders.payment_status', 'paid')->where('orders.status', '!=', 'cancelled')
-            ->selectRaw('SUM((order_items.price - order_items.cost_price) * order_items.quantity) as profit')
+            ->selectRaw('SUM(((order_items.price + order_items.gift_box_price) - (order_items.cost_price + order_items.gift_box_cost)) * order_items.quantity) as profit')
             ->value('profit') ?? 0;
  
         return [

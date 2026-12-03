@@ -1,0 +1,644 @@
+/* ==========================================================================
+   باکس هدیه + صفحه‌ی هدیه (مینای قاصدک)
+   - انتخابگر باکس در صفحه‌ی محصول (.pd-gift)
+   - پنجره‌ی تصاویر باکس (.gb-modal)
+   - نمایش باکس در سبد، کشوی سبد و تسویه‌حساب (.mq-cart-box)
+   همه‌ی رنگ‌ها از متغیرهای مرکزی main.css می‌آیند؛ اندازه‌ی فونت‌ها × ضریب سراسری --mq-fs
+   ========================================================================== */
+
+/* ---------- انتخابگر باکس (داخل کارت خرید) ---------- */
+.pd-gift {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--mq-line);
+}
+
+.pd-gift-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pd-gift-ic {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(183, 142, 67, 0.14);
+  color: var(--white);
+  font-size: calc(18px * var(--mq-fs, 1.3));
+}
+
+.pd-gift-title {
+  margin: 0;
+  font-size: calc(14px * var(--mq-fs, 1.3));
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.pd-gift-help {
+  margin: 4px 0 0;
+  font-size: calc(11px * var(--mq-fs, 1.3));
+  line-height: 1.9;
+  color: #7c7a8d;
+}
+
+.pd-gift-options {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.pd-gift-opt {
+  position: relative;
+  border: 1.5px solid var(--mq-line);
+  border-radius: 14px;
+  background: #fff;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pd-gift-opt:hover {
+  border-color: #c9c5d6;
+}
+
+.pd-gift-opt.is-selected {
+  border-color: var(--secondary);
+  background: rgba(8, 125, 153, 0.05);
+  box-shadow: 0 0 0 3px rgba(8, 125, 153, 0.1);
+}
+
+.pd-gift-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.pd-gift-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  border-radius: 14px;
+}
+
+.pd-gift-input:focus-visible + .pd-gift-card {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+.pd-gift-radio {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #c4c0d2;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.18s ease;
+}
+
+.pd-gift-radio::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--secondary);
+  transform: scale(0);
+  transition: transform 0.18s ease;
+}
+
+.pd-gift-opt.is-selected .pd-gift-radio {
+  border-color: var(--secondary);
+}
+
+.pd-gift-opt.is-selected .pd-gift-radio::after {
+  transform: scale(1);
+}
+
+.pd-gift-thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--mq-sort-bg, #f2f0f7);
+  display: grid;
+  place-items: center;
+  color: var(--white);
+  font-size: calc(22px * var(--mq-fs, 1.3));
+}
+
+.pd-gift-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pd-gift-thumb-none {
+  color: #9a98a8;
+}
+
+.pd-gift-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pd-gift-text strong {
+  font-size: calc(12.5px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  color: var(--mq-ink);
+}
+
+.pd-gift-text small {
+  font-size: calc(10.5px * var(--mq-fs, 1.3));
+  line-height: 1.7;
+  color: #7c7a8d;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pd-gift-price {
+  flex: none;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--mq-price);
+  font-size: calc(10px * var(--mq-fs, 1.3));
+}
+
+.pd-gift-price b {
+  font-size: calc(13px * var(--mq-fs, 1.3));
+  font-weight: 800;
+}
+
+.pd-gift-price em {
+  font-style: normal;
+}
+
+.pd-gift-price.is-free {
+  color: #7c7a8d;
+  font-size: calc(11px * var(--mq-fs, 1.3));
+  font-weight: 600;
+}
+
+.pd-gift-view {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 14px 10px;
+  border: 0;
+  border-top: 1px solid rgba(36, 28, 88, 0.07);
+  background: transparent;
+  color: var(--secondary);
+  font: inherit;
+  font-size: calc(11px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 0 0 14px 14px;
+  transition: background-color 0.15s ease;
+}
+
+.pd-gift-view:hover {
+  background: rgba(8, 125, 153, 0.07);
+}
+
+.pd-gift-view:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: -2px;
+}
+
+.pd-gift-view i {
+  font-size: calc(15px * var(--mq-fs, 1.3));
+}
+
+.pd-gift-view em {
+  margin-inline-start: auto;
+  font-style: normal;
+  font-weight: 500;
+  color: #8a889b;
+}
+
+.pd-gift-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(183, 142, 67, 0.1);
+  color: #7a5a1f;
+  font-size: calc(10.5px * var(--mq-fs, 1.3));
+  line-height: 1.8;
+}
+
+.pd-gift-total {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--mq-sort-bg, #f2f0f7);
+  color: var(--primary);
+  font-size: calc(11.5px * var(--mq-fs, 1.3));
+  line-height: 1.9;
+}
+
+.pd-gift-total[hidden] {
+  display: none;
+}
+
+.pd-gift-total b {
+  color: var(--mq-price);
+  font-weight: 800;
+}
+
+.pd-gift + .pd-buy-row {
+  margin-top: 20px;
+}
+
+/* ---------- نشان «مناسب هدیه» کنار عنوان محصول ---------- */
+.pd-gift-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-inline-start: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(183, 142, 67, 0.14);
+  color: #7a5a1f;
+  font-size: calc(10px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+/* ---------- پنجره‌ی تصاویر باکس ---------- */
+.gb-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.gb-modal[hidden] {
+  display: none;
+}
+
+.gb-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(36, 28, 88, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: gb-fade 0.2s ease;
+}
+
+.gb-panel {
+  position: relative;
+  width: min(880px, 100%);
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(20, 14, 60, 0.45);
+  animation: gb-pop 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  outline: none;
+}
+
+.gb-close {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--primary);
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(20, 14, 60, 0.18);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.gb-close:hover {
+  background: #fff;
+  transform: scale(1.06);
+}
+
+.gb-close:focus-visible,
+.gb-nav:focus-visible,
+.gb-choose:focus-visible,
+.gb-thumb:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+.gb-stage {
+  position: relative;
+  flex: 0 1 auto;
+  height: min(56vh, 520px);
+  min-height: 220px;
+  background: var(--mq-sort-bg, #f2f0f7);
+  touch-action: pan-y;
+  overflow: hidden;
+}
+
+.gb-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.gb-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  margin-top: -21px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--primary);
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(20, 14, 60, 0.18);
+  transition: transform 0.15s ease;
+}
+
+.gb-nav:hover {
+  transform: scale(1.07);
+}
+
+.gb-prev { right: 12px; }
+.gb-next { left: 12px; }
+
+.gb-modal.is-single .gb-nav,
+.gb-modal.is-single .gb-thumbs,
+.gb-modal.is-single .gb-count {
+  display: none;
+}
+
+.gb-count {
+  position: absolute;
+  bottom: 12px;
+  inset-inline-end: 12px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(36, 28, 88, 0.78);
+  color: #fff;
+  font-size: calc(10px * var(--mq-fs, 1.3));
+  font-weight: 600;
+}
+
+.gb-thumbs {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 12px 18px 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.gb-thumb {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--mq-sort-bg, #f2f0f7);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.gb-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gb-thumb.is-active {
+  border-color: var(--secondary);
+  opacity: 1;
+}
+
+.gb-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px 18px;
+}
+
+.gb-info h4 {
+  margin: 0;
+  font-size: calc(14px * var(--mq-fs, 1.3));
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.gb-info p {
+  margin: 3px 0 0;
+  font-size: calc(11.5px * var(--mq-fs, 1.3));
+  color: var(--mq-price);
+  font-weight: 700;
+}
+
+.gb-choose {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-size: calc(12.5px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.gb-choose:hover {
+  background: #170f45;
+}
+
+.gb-choose.is-chosen {
+  background: var(--secondary);
+}
+
+@keyframes gb-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gb-pop { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 640px) {
+  .gb-modal {
+    align-items: end;
+    padding: 0;
+  }
+
+  .gb-panel {
+    width: 100%;
+    max-height: 94vh;
+    max-height: 94dvh;
+    border-radius: 22px 22px 0 0;
+    animation-name: gb-sheet;
+  }
+
+  .gb-stage {
+    height: min(52vh, 420px);
+  }
+
+  .gb-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .gb-choose {
+    justify-content: center;
+  }
+
+  .pd-gift-thumb {
+    width: 48px;
+    height: 48px;
+  }
+
+  .pd-gift-card {
+    gap: 10px;
+    padding: 9px 10px;
+  }
+
+  .pd-gift-price b {
+    font-size: calc(12px * var(--mq-fs, 1.15));
+  }
+}
+
+@keyframes gb-sheet { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gb-backdrop, .gb-panel { animation: none; }
+  .pd-gift-opt, .pd-gift-radio, .pd-gift-radio::after { transition: none; }
+}
+
+/* ---------- باکس داخل سبد، کشوی سبد و تسویه‌حساب ---------- */
+.mq-cart-box {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 6px 0 2px;
+  padding: 5px 10px;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 999px;
+  background: rgba(183, 142, 67, 0.13);
+  color: #7a5a1f;
+  font-size: calc(10.5px * var(--mq-fs, 1.3));
+  line-height: 1.6;
+}
+
+.mq-cart-box i {
+  flex: none;
+  font-size: 1.15em;
+}
+
+.mq-cart-box span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mq-cart-box b {
+  flex: none;
+  font-weight: 700;
+  color: var(--mq-price);
+}
+
+.mq-cart-box-sm {
+  padding: 3px 9px;
+  font-size: 11px;
+}
+
+.mq-box-note {
+  color: #7a5a1f;
+}
+
+/* ---------- نشان کوچک «مناسب هدیه» روی کارت‌های صفحه‌ی هدیه ---------- */
+.shop-gift-ribbon {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #7a5a1f;
+  font-size: calc(10px * var(--mq-fs, 1.3));
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(20, 14, 60, 0.12);
+}
+
+.shop-gift-ribbon i {
+  color: var(--white);
+}
+
+/* ---------- متن معرفی صفحه‌ی هدیه ---------- */
+.shop-gift-intro {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 var(--mq-gutter, 20px) 8px;
+  font-size: calc(12px * var(--mq-fs, 1.3));
+  line-height: 2.1;
+  color: #5d5b72;
+}
+
+.shop-gift-empty {
+  grid-column: 1 / -1;
+  padding: 56px 20px;
+  text-align: center;
+  color: #7c7a8d;
+  font-size: calc(13px * var(--mq-fs, 1.3));
+}
+
+.shop-gift-empty i {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 44px;
+  color: var(--white);
+}

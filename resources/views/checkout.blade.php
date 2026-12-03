@@ -213,7 +213,7 @@
                   @else
                     <div class="mq-thumb-empty"><i class="ri-image-line"></i></div>
                   @endif
-                  <p>{{ $line['name'] }}<br><small>{{ $line['qty'] }} عدد</small></p>
+                  <p>{{ $line['name'] }}<br><small>{{ $line['qty'] }} عدد</small>@if (! empty($line['box_name']))<br><small class="mq-box-note"><i class="ri-gift-2-line"></i> باکس هدیه: {{ $line['box_name'] }}</small>@endif</p>
                   <div class="mq-mini-amount">
                     @if (! empty($line['old_price']))
                       <del><span class="mq-num">{{ number_format($line['old_price'] * $line['qty']) }}</span></del>

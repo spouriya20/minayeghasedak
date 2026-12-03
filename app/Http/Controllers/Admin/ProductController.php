@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Category;
+use App\Models\GiftBox;
 use App\Support\Digits;
 use App\Support\ImageProcessor;
 use App\Support\ImageThumbnail;
@@ -47,6 +48,7 @@ class ProductController extends Controller
             return [
                 'id'           => $product->id,
                 'product_name' => $product->name,
+                'is_gift'      => (bool) $product->is_gift,
                 // نسخه‌ی کوچک‌شده: جدول ادمین فقط یه عکس ریز نشون می‌ده، نیازی به فایل اصلی نیست
                 'image'        => $product->images->first()->thumb_url ?? null,
                 'category'     => $product->category->name ?? 'بدون دسته‌بندی',
@@ -74,17 +76,23 @@ class ProductController extends Controller
     public function create()
     {
         return view('admin.apps.app-ecommerce-product-add', [
-            'categories' => $this->subcategoryOptions(),
-            'product'    => null,
+            'categories'   => $this->subcategoryOptions(),
+            'product'      => null,
+            'productType'  => request('type') === 'gift' ? 'gift' : 'shop',
+            'giftBoxes'    => GiftBox::ordered()->get(),
+            'attachedBoxes' => collect(),
         ]);
     }
  
     public function edit(Product $product)
     {
-        $product->load('images', 'attributes');
+        $product->load('images', 'attributes', 'giftBoxes');
         return view('admin.apps.app-ecommerce-product-add', [
-            'categories' => $this->subcategoryOptions(),
-            'product'    => $product,
+            'categories'   => $this->subcategoryOptions(),
+            'product'      => $product,
+            'productType'  => $product->is_gift ? 'gift' : 'shop',
+            'giftBoxes'    => GiftBox::ordered()->get(),
+            'attachedBoxes' => $product->giftBoxes->keyBy('id'),
         ]);
     }
  
@@ -109,6 +117,7 @@ class ProductController extends Controller
  
         $product = new Product();
         $this->fillProduct($product, $validated);
+        $this->applyGiftFields($request, $product, true);
         $product->slug = $this->generateUniqueSlug($validated['name']);
         $product->save();
  
@@ -118,6 +127,7 @@ class ProductController extends Controller
  
         $this->handleImageUpload($request, $product);
         $this->syncAttributes($request, $product);
+        $this->syncGiftBoxes($request, $product);
  
         return redirect()
             ->route('admin.ecommerce.product.list')
@@ -129,12 +139,14 @@ class ProductController extends Controller
         $validated = $this->validateRequest($request, true);
  
         $this->fillProduct($product, $validated);
+        $this->applyGiftFields($request, $product);
         // سئو: اسلاگ (آدرس صفحه) بعد از ساخته‌شدن محصول عوض نمی‌شود، حتی اگر اسم محصول
         // ویرایش شود. آدرسی که گوگل ایندکس کرده یا کسی ذخیره/اشتراک گذاشته نباید از کار بیفتد.
         $product->save();
  
         $this->handleImageUpload($request, $product);
         $this->syncAttributes($request, $product);
+        $this->syncGiftBoxes($request, $product);
  
         return redirect()
             ->route('admin.ecommerce.product.list')
@@ -213,6 +225,71 @@ class ProductController extends Controller
         ]);
     }
  
+    /**
+     * نوع محصول و تنظیمات هدیه.
+     *  - «محصول هدیه» (is_gift): محصول مستقل که از اول همراه باکس فروخته می‌شود، فقط در صفحه‌ی /gift است و
+     *    فقط اگر ادمین «نمایش در فروشگاه» را بزند در فروشگاه هم می‌آید. باکس جداگانه ندارد.
+     *  - «محصول فروشگاه»: همیشه در فروشگاه است و می‌تواند باکس‌های هدیه‌ی انتخابی داشته باشد.
+     * نوع محصول فقط هنگام ساخت تعیین می‌شود و بعداً عوض نمی‌شود (محصول فروشگاه را به صفحه‌ی هدیه نمی‌آوریم).
+     */
+    private function applyGiftFields(Request $request, Product $product, bool $creating = false): void
+    {
+        if ($creating) {
+            $product->is_gift = $request->input('product_type') === 'gift';
+        }
+
+        if ($product->is_gift) {
+            $product->gift_boxes_enabled = false;
+            $product->show_in_shop = ($creating || $request->has('gift_form')) ? $request->boolean('show_in_shop') : (bool) $product->show_in_shop;
+
+            return;
+        }
+
+        $product->show_in_shop = true;
+
+        if ($request->has('gift_form')) {
+            $product->gift_boxes_enabled = $request->boolean('gift_boxes_enabled');
+        } elseif ($creating) {
+            $product->gift_boxes_enabled = true;
+        }
+    }
+
+    /**
+     * باکس‌های انتخاب‌شده‌ی این محصول (و قیمت اختصاصی اختیاری هر کدام) را ذخیره می‌کند.
+     * شناسه‌ی باکس باید واقعاً وجود داشته باشد؛ قیمت اختصاصی خالی = همان قیمت پایه‌ی باکس.
+     */
+    private function syncGiftBoxes(Request $request, Product $product): void
+    {
+        // محصول هدیه باکس انتخابی ندارد: هر اتصال قبلی پاک می‌شود
+        if ($product->is_gift) {
+            $product->giftBoxes()->sync([]);
+
+            return;
+        }
+
+        if (! $request->has('gift_form')) {
+            return;
+        }
+
+        $rows = (array) $request->input('gift_boxes', []);
+        $validIds = GiftBox::pluck('id')->all();
+        $sync = [];
+
+        foreach ($rows as $boxId => $row) {
+            $boxId = (int) $boxId;
+
+            if (! in_array($boxId, $validIds, true) || ! is_array($row) || empty($row['enabled'])) {
+                continue;
+            }
+
+            $price = preg_replace('/[^0-9]/', '', \App\Support\Digits::toLatin($row['price'] ?? '')) ?? '';
+
+            $sync[$boxId] = ['price_override' => $price !== '' ? min((int) substr($price, 0, 12), 100000000000) : null];
+        }
+
+        $product->giftBoxes()->sync($sync);
+    }
+
     private function fillProduct(Product $product, array $data)
     {
         $product->name        = $data['name'];

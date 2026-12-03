@@ -21,8 +21,6 @@
             <span class="hm-card-badge">ناموجود</span>
         @elseif ($cardOnSale)
             <span class="hm-card-badge is-sale"><b>{{ $product->discount_percent }}٪</b><span>تخفیف</span></span>
-        @elseif ($cardIsNew)
-            <span class="hm-card-badge is-new">جدید</span>
         @endif
     </div>
  

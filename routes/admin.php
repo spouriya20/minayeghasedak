@@ -82,6 +82,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 Route::get('/details/{order}/invoice', [\App\Http\Controllers\InvoiceController::class, 'admin'])->name('invoice');
             });
 
+            Route::prefix('gift-box')->name('gift-box.')->group(function () {
+                $c = \App\Http\Controllers\Admin\GiftBoxController::class;
+                Route::get('/list', [$c, 'index'])->name('list');
+                Route::get('/add', [$c, 'create'])->name('create');
+                Route::post('/add', [$c, 'store'])->name('store');
+                Route::get('/edit/{giftBox}', [$c, 'edit'])->name('edit');
+                Route::put('/edit/{giftBox}', [$c, 'update'])->name('update');
+                Route::patch('/toggle/{giftBox}', [$c, 'toggle'])->name('toggle');
+                Route::delete('/delete/{giftBox}', [$c, 'destroy'])->name('destroy');
+                Route::post('/attach/{giftBox}', [$c, 'attach'])->name('attach');
+                Route::delete('/detach-all/{giftBox}', [$c, 'detachAll'])->name('detach-all');
+            });
+
             Route::prefix('coupon')->name('coupon.')->group(function () {
                 Route::get('/list', [\App\Http\Controllers\Admin\CouponController::class, 'index'])->name('list');
                 Route::get('/add', [\App\Http\Controllers\Admin\CouponController::class, 'create'])->name('create');
@@ -117,6 +130,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
                 Route::get('/contact', [\App\Http\Controllers\Admin\ContactPageController::class, 'edit'])->name('contact');
                 Route::post('/contact', [\App\Http\Controllers\Admin\ContactPageController::class, 'update'])->name('contact.update');
+
+                Route::get('/gift', [\App\Http\Controllers\Admin\GiftPageController::class, 'edit'])->name('gift');
+                Route::post('/gift', [\App\Http\Controllers\Admin\GiftPageController::class, 'update'])->name('gift.update');
 
                 Route::get('/rule', [\App\Http\Controllers\Admin\RulePageController::class, 'edit'])->name('rule');
                 Route::post('/rule', [\App\Http\Controllers\Admin\RulePageController::class, 'update'])->name('rule.update');

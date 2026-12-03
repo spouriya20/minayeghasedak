@@ -344,7 +344,7 @@ class OrderService
 
         // کم‌کردن موجودی: هر دستور فقط وقتی اجرا می‌شود که موجودی کافی باشد (اتمیک)
         foreach ($summary['lines'] as $line) {
-            $affected = Product::where('id', $line['id'])
+            $affected = Product::where('id', $line['product_id'])
                 ->where('status', 'active')
                 ->where('quantity', '>=', $line['qty'])
                 ->decrement('quantity', $line['qty']);
@@ -354,7 +354,7 @@ class OrderService
             }
         }
 
-        $ids = array_column($summary['lines'], 'id');
+        $ids = array_values(array_unique(array_column($summary['lines'], 'product_id')));
         Product::whereIn('id', $ids)->where('quantity', '<=', 0)->update(['in_stock' => false]);
 
         $order = Order::create([
@@ -382,20 +382,32 @@ class OrderService
 
         // عکس لحظه‌ی خرید: قیمت و نام همان لحظه (حتی اگر بعداً محصول تغییر کند)
         $meta = Product::whereIn('id', $ids)->get(['id', 'sku', 'cost_price'])->keyBy('id');
+        $boxIds = array_values(array_filter(array_unique(array_column($summary['lines'], 'box_id'))));
+        $boxCosts = $boxIds ? \App\Models\GiftBox::whereIn('id', $boxIds)->pluck('cost_price', 'id')->all() : [];
 
         foreach ($summary['lines'] as $line) {
-            $m = isset($meta[$line['id']]) ? $meta[$line['id']] : null;
+            $m = isset($meta[$line['product_id']]) ? $meta[$line['product_id']] : null;
+
+            // قیمت محصول و باکس جدا ذخیره می‌شوند: «price» فقط قیمت خودِ محصول است (مثل قبل)
+            // و باکس هدیه با اسنپ‌شات نام/قیمت/قیمت‌تمام‌شده کنارش می‌آید؛ جمع هر ردیف = (price + gift_box_price) × تعداد
+            $productPrice = (int) $line['product_price'];
+            $boxPrice = (int) $line['box_price'];
+            $productOld = ! empty($line['old_price']) ? (int) $line['old_price'] - $boxPrice : null;
 
             OrderItem::create([
                 'order_id'     => $order->id,
-                'product_id'   => $line['id'],
+                'product_id'   => $line['product_id'],
                 'quantity'     => $line['qty'],
-                'price'        => $line['price'],
+                'price'        => $productPrice,
                 // قیمت قبل از تخفیف همان لحظه (فقط اگر محصول واقعاً تخفیف داشت) برای «سود شما» در فاکتور
-                'original_price' => (! empty($line['old_price']) && $line['old_price'] > $line['price']) ? (int) $line['old_price'] : null,
+                'original_price' => ($productOld && $productOld > $productPrice) ? $productOld : null,
                 'cost_price'   => $m ? (int) $m->cost_price : 0,
                 'product_name' => $line['name'],
                 'product_sku'  => $m ? $m->sku : null,
+                'gift_box_id'    => $line['box_id'],
+                'gift_box_name'  => $line['box_id'] ? $line['box_name'] : null,
+                'gift_box_price' => $boxPrice,
+                'gift_box_cost'  => $line['box_id'] && isset($boxCosts[$line['box_id']]) ? (int) $boxCosts[$line['box_id']] : 0,
             ]);
         }
 
@@ -558,8 +570,14 @@ class OrderService
             $cart = Cart::where('customer_id', $order->customer_id)->first();
 
             if ($cart) {
-                $productIds = OrderItem::where('order_id', $order->id)->pluck('product_id');
-                CartItem::where('cart_id', $cart->id)->whereIn('product_id', $productIds)->delete();
+                // فقط ردیف‌هایی که واقعاً در این سفارش بودند (محصول + باکس) پاک می‌شوند؛ اگر مشتری
+                // در این فاصله همان محصول را با باکس دیگری به سبد اضافه کرده، آن ردیف سر جایش می‌ماند
+                foreach (OrderItem::where('order_id', $order->id)->get(['product_id', 'gift_box_id']) as $bought) {
+                    CartItem::where('cart_id', $cart->id)
+                        ->where('product_id', $bought->product_id)
+                        ->where('box_key', (int) $bought->gift_box_id)
+                        ->delete();
+                }
             }
 
             $this->logEvent($order, 'paid', 'پرداخت تأیید شد (' . PaymentManager::label($order->payment_gateway) . ')', [

@@ -44,6 +44,7 @@ class HomeController extends Controller
  
         $products = Product::query()
             ->where('status', 'active')
+            ->inShop()
             ->where('in_stock', true)
             ->onSale()
             ->with(['images' => function ($q) {
@@ -108,6 +109,7 @@ class HomeController extends Controller
  
             if ($productIds->isNotEmpty()) {
                 return Product::whereIn('id', $productIds)
+                    ->inShop()
                     ->tap($withImages)
                     ->get()
                     ->sortBy(fn ($p) => array_search($p->id, $productIds->toArray()))
@@ -119,6 +121,7 @@ class HomeController extends Controller
  
         // برای 'newest' (و fallback نهایی 'bestseller')
         return Product::query()
+            ->inShop()
             ->tap($withImages)
             ->latest()
             ->take($limit)
