@@ -61,14 +61,9 @@
               <p class="text-muted small mt-1">به قیمت «هر عدد» محصول اضافه می‌شود. برای باکس رایگان ۰ بگذارید. هر محصول می‌تواند قیمت اختصاصی هم داشته باشد (در فرم همان محصول).</p>
             </div>
 
-            <div class="col-12 col-md-6">
-              <div class="form-floating form-floating-outline">
-                <input type="text" inputmode="numeric" class="form-control" id="gb-cost" name="cost_price"
-                       value="{{ old('cost_price', $box->cost_price ?? '') }}" placeholder="0">
-                <label for="gb-cost">قیمت تمام‌شده‌ی باکس (اختیاری)</label>
-              </div>
-              <p class="text-muted small mt-1">فقط برای محاسبه‌ی سود در گزارش‌ها؛ هرگز به مشتری نمایش داده نمی‌شود.</p>
-            </div>
+            {{-- قیمت تمام‌شده‌ی باکس دیگر در هیچ گزارشی استفاده نمی‌شود (گزارش سود بدون قیمت خرید است)؛ فقط پنهان است
+                 تا مقدار ذخیره‌شده با هر ویرایش صفر نشود و اگر روزی دوباره لازم شد، از بین نرفته باشد. --}}
+            <input type="hidden" name="cost_price" value="{{ old('cost_price', $box->cost_price ?? 0) }}">
 
             <div class="col-12 col-md-6">
               <div class="form-floating form-floating-outline">

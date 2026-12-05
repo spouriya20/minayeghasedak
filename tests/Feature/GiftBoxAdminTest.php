@@ -58,7 +58,8 @@ class GiftBoxAdminTest extends TestCase
 
         $this->get(route('admin.ecommerce.gift-box.list'))->assertOk()->assertSee('باکس');
         $this->get(route('admin.ecommerce.gift-box.create'))->assertOk();
-        $this->get(route('admin.ecommerce.gift-box.edit', $box))->assertOk()->assertSee('گلدان');
+        $this->get(route('admin.ecommerce.gift-box.edit', $box))->assertOk()->assertSee('گلدان')
+            ->assertDontSee('قیمت تمام‌شده‌ی باکس');   // فیلد هزینه پنهان است
         $this->get(route('admin.ecommerce.settings.gift'))->assertOk();
         $this->get(route('admin.ecommerce.product.add'))->assertOk()->assertSee('نوع محصول و باکس هدیه')->assertSee('محصول فروشگاه');
         $this->get(route('admin.ecommerce.product.add', ['type' => 'gift']))->assertOk()->assertSee('در فروشگاه هم نمایش داده شود');
@@ -290,5 +291,17 @@ class GiftBoxAdminTest extends TestCase
         // خاموش‌کردن صفحه
         $this->post(route('admin.ecommerce.settings.gift.update'), ['title' => 'x'])->assertRedirect();
         $this->get('/gift')->assertNotFound();
+    }
+
+    public function test_hidden_cost_price_is_preserved_when_editing_a_box(): void
+    {
+        $box = GiftBox::create(['name' => 'باکس', 'price' => 1000, 'cost_price' => 55000, 'is_active' => true]);
+
+        $this->get(route('admin.ecommerce.gift-box.edit', $box))->assertOk()
+            ->assertSee('name="cost_price" value="55000"', false);
+
+        // ذخیره‌ی فرم (که همان مقدار پنهان را می‌فرستد) هزینه را صفر نمی‌کند
+        $this->put(route('admin.ecommerce.gift-box.update', $box), ['name' => 'باکس', 'price' => '2000', 'cost_price' => '55000', 'is_active' => '1'])->assertRedirect();
+        $this->assertSame(55000, (int) $box->fresh()->cost_price);
     }
 }
